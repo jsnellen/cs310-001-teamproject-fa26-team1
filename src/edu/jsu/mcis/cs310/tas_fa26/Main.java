@@ -16,6 +16,9 @@ public class Main {
         DAOFactory daoFactory = new DAOFactory("tas.jdbc");
         BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
         
+        // edit by john c.
+        System.out.println("Hello World.");
+        
         // ... then, attempt to find a badge ...
 
         Badge b = badgeDAO.find("C4F37EFF");
