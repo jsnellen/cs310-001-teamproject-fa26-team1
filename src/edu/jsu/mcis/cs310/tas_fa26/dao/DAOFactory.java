@@ -35,5 +35,11 @@ public final class DAOFactory {
     public BadgeDAO getBadgeDAO() {
         return new BadgeDAO(this);
     }
+    public ShiftDAO getShiftDAO() {
+        return new ShiftDAO(this);
+    }
+    public EmployeeDAO getEmployeeDAO() {
+        return new EmployeeDAO(this);
+    }
 
 }
