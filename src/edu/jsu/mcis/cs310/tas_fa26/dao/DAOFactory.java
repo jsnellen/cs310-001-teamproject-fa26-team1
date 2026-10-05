@@ -35,6 +35,7 @@ public final class DAOFactory {
     public BadgeDAO getBadgeDAO() {
         return new BadgeDAO(this);
     }
+<<<<<<< HEAD
     public ShiftDAO getShiftDAO() {
         return new ShiftDAO(this);
     }
@@ -42,4 +43,9 @@ public final class DAOFactory {
         return new EmployeeDAO(this);
     }
 
+=======
+    public DepartmentDAO getDepartmentDAO() {
+    return new DepartmentDAO(this);
+}
+>>>>>>> f193ccaae9533dde7427f375e61ac457e118a00f
 }
