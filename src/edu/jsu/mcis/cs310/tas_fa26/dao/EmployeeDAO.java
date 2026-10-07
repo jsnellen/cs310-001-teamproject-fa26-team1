@@ -9,6 +9,12 @@ import java.sql.*;
  */
 public class EmployeeDAO {
     
-    private final DAOFactory daofactory;
+    private static final String QUERY_FIND = 
+            "SELECT * FROM employee WHERE id = ?";
+    
+    private static final String QUERY_FIND_BY_BADGE =
+            "SELECT id FROM employee WHERE badgeid = ?";
+
+    private final DAOFactory daoFactory;
     
 }

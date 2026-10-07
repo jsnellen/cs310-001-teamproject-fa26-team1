@@ -2,6 +2,7 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
+import edu.jsu.mcis.cs310.tas_fa26.dao.ShiftDAO;
 import org.junit.*;
 import static org.junit.Assert.*;
 
@@ -59,6 +60,43 @@ public class ShiftFindTest {
         assertEquals("Shift 2: 12:00 - 20:30 (510 minutes); Lunch: 16:30 - 17:00 (30 minutes)", s2.toString());
         assertEquals("Shift 1 Early Lunch: 07:00 - 15:30 (510 minutes); Lunch: 11:30 - 12:00 (30 minutes)", s3.toString());
 
+    }
+    
+    @Test
+    public void testFindShiftByID2() {
+        
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        Shift s = shiftDAO.find(4);
+        
+        assertEquals ("Shift 3: 22:30 - 7:00 (510 minutes); Lunch: 2:30 - 3:00 (30 minutes)", s.toString());
+        
+    }
+    
+    @Test
+    public void testShiftDuration() {
+        
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        Shift s = shiftDAO.find(1);
+        
+        assertEquals(510, s.getShiftDuration());
+        assertEquals(30, s.getLunchDuration());
+        
+    }
+    
+    @Test
+    public void testShiftTimes() {
+        
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        Shift s = shiftDAO.find(2);
+        
+        assertEquals("12:00", s.getShiftStart().toString());
+        assertEquals("20:30", s.getShiftStop().toString());
+        assertEquals("16:30", s.getLunchStart().toString());
+        assertEquals("17:00", s.getLunchStop().toString());
+        
     }
 
 }

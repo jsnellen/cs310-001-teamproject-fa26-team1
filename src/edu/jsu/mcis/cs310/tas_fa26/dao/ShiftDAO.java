@@ -110,7 +110,69 @@ public class ShiftDAO {
     
     public Shift find(Badge badge) {
         
-        a
+        Shift shift = null;
+        
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                ps = conn.prepareStatement (QUERY_FIND_BY_BADGE);
+                ps.setString(1, badge.getId());
+                
+                rs = ps.executeQuery();
+                
+                if (rs.next()) {
+                    
+                    int shiftId = rs.getInt("shiftid");
+                    
+                    shift = find(shiftId);
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e) {
+            
+            throw new DAOException(e.getMessage());
+            
+        } finally {
+            
+            if (rs != null) {
+                
+                try {
+                    
+                    rs.close();
+                    
+                } catch (SQLException e) {
+                    
+                    throw new DAOException(e.getMessage());
+                    
+                }
+                
+            }
+            
+            if (ps != null) {
+                
+                try {
+                    
+                    ps.close();
+                    
+                } catch (SQLException e) {
+                    
+                    throw new DAOException (e.getMessage());
+                    
+                }
+                
+            }
+            
+        }
+        
+        return shift;
         
     }
     
