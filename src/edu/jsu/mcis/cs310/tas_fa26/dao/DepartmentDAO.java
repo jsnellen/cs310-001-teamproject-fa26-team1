@@ -42,9 +42,9 @@ public class DepartmentDAO {
 
                         String description = rs.getString("description");
                         int terminalid = rs.getInt("terminalid");
+                        
 
-                        department =
-                                new Department(id, description, terminalid);
+                        department = new Department(id, description, terminalid);
 
                     }
 
