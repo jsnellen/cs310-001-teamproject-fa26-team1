@@ -45,6 +45,9 @@ public class DepartmentDAO {
 
                         department =
                                 new Department(id, description, terminalid);
+                        
+
+                        department = new Department(id, description, terminalid);
 
                     }
 
