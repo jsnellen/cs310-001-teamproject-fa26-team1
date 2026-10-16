@@ -5,6 +5,8 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 
 /**
@@ -54,8 +56,15 @@ public class Punch {
         return this.originaltimestamp;
     }
     
+    public String timestampFormat(){
+    DateTimeFormatter dtf =
+    DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss", Locale.US).withLocale(Locale.US);
+    String formattedDate = dtf.format(originaltimestamp).toUpperCase(Locale.US);
+    return formattedDate;
+    }
+    
     public String printOriginal(){
-        return "#" + badge + " " + punchtype + ": " + originaltimestamp;
+        return "#" + badge.getId() + " " + punchtype + ": " + timestampFormat();
     }
     
     
