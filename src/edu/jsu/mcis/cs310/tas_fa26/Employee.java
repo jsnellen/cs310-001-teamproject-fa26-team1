@@ -89,7 +89,7 @@ public class Employee {
                 + firstname
                 + " "
                 + middlename
-                + " ("
+                + " (#"
                 + badge.getId()
                 + "), Type: "
                 + employeetype
@@ -97,5 +97,7 @@ public class Employee {
                 + department.getDescription()
                 + ", Active: "
                 + active.format(formatter);
+        
     }
+    
 }  

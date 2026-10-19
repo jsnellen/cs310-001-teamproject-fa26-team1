@@ -67,9 +67,9 @@ public class ShiftFindTest {
         
         ShiftDAO shiftDAO = daoFactory.getShiftDAO();
         
-        Shift s = shiftDAO.find(4);
+        Shift s4 = shiftDAO.find(4);
         
-        assertEquals ("Shift 3: 22:30 - 7:00 (510 minutes); Lunch: 2:30 - 3:00 (30 minutes)", s.toString());
+        assertEquals("Shift 3: 22:30 - 07:00 (510 minutes); Lunch: 02:30 - 03:00 (30 minutes)", s4.toString());
         
     }
     
