@@ -20,6 +20,10 @@ import edu.jsu.mcis.cs310.tas_fa26.EventType;
     public final class DAOUtility {
         public static int calculateTotalMinutes(
             ArrayList<Punch> dailypunchlist, Shift shift) {
+            
+            if (dailypunchlist == null || dailypunchlist.isEmpty()) {
+                  return 0;
+            }
 
         int totalMinutes = 0;
             LocalDateTime clockInTime = null;

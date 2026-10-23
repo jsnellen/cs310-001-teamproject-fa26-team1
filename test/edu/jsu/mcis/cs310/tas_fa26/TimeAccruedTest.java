@@ -2,6 +2,8 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOUtility;
+import edu.jsu.mcis.cs310.tas_fa26.dao.PunchDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.ShiftDAO;
 import java.util.ArrayList;
 import org.junit.*;
 import static org.junit.Assert.*;
@@ -135,6 +137,18 @@ public class TimeAccruedTest {
         
         assertEquals(540, m);
 
+    }
+
+    @Test
+        public void testMinutesAccruedEmptyPunchList() {
+
+            ArrayList<Punch> dailyPunchList = new ArrayList<>();
+
+            int minutes = DAOUtility.calculateTotalMinutes(
+                dailyPunchList, null
+            );
+
+            assertEquals(0, minutes);
     }
 
 }
