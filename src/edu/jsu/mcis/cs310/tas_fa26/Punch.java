@@ -19,12 +19,14 @@ public class Punch {
     private EventType punchtype;
     private int id;
     private LocalDateTime originaltimestamp;
-    
+    private LocalDateTime adjustedtimestamp;
+    private String adjustmenttype;
     
     public Punch(int terminalid, Badge badge, EventType punchtype){
         this.terminalid = terminalid;
         this.badge = badge;
         this.punchtype = punchtype;
+        this.originaltimestamp = LocalDateTime.now().withNano(0);
     }
     
     public Punch(int id, int terminalid, Badge badge, LocalDateTime originaltimestamp, EventType punchtype){
@@ -67,6 +69,17 @@ public class Punch {
         return "#" + badge.getId() + " " + punchtype + ": " + timestampFormat();
     }
     
-    
-    
+    public void adjust(Shift s){
+        adjustedtimestamp = originaltimestamp;
+    }
+    public String printAdjusted() {
+        return "#" + badge + " " + punchtype + ": " + adjustedtimestamp;
+    }
+    public LocalDateTime getAdjustedtimestamp() {
+        return this.adjustedtimestamp; 
+    }
+    public String getAdjustmenttype() {
+        return this.adjustmenttype;
+    }
+     
 }
