@@ -22,13 +22,13 @@ public class Punch {
     private LocalDateTime adjustedtimestamp;
     private PunchAdjustmentType adjustmenttype; 
     
-    
     public Punch(int terminalid, Badge badge, EventType punchtype){
         this.terminalid = terminalid;
         this.badge = badge;
         this.punchtype = punchtype;
         this.adjustedtimestamp = null;
         this.adjustmenttype = PunchAdjustmentType.NONE;
+        this.originaltimestamp = LocalDateTime.now().withNano(0);
     }
     
     public Punch(int id, int terminalid, Badge badge, LocalDateTime originaltimestamp, EventType punchtype){
@@ -69,20 +69,6 @@ public class Punch {
     public PunchAdjustmentType getAdjustmenttype(){
         return this.adjustmenttype;
     }
-    
-    public String printOriginal() {
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
-                "EEE MM/dd/yyyy HH:mm:ss", Locale.US
-        );
-
-        String formattedTime = originaltimestamp
-                .format(formatter)
-                .toUpperCase(Locale.US);
-
-        return "#" + badge.getId() + " " + punchtype
-                + ": " + formattedTime;
-    }   
     
     public void adjust(Shift shift){
         if (shift == null || originaltimestamp == null){
@@ -235,6 +221,15 @@ public class Punch {
                 + ": " + formattedTime
                 + " (" + adjustmenttype + ")";
     }
+    public String timestampFormat(){
+    DateTimeFormatter dtf =
+    DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss", Locale.US).withLocale(Locale.US);
+    String formattedDate = dtf.format(originaltimestamp).toUpperCase(Locale.US);
+    return formattedDate;
+    }
     
+    public String printOriginal(){
+        return "#" + badge.getId() + " " + punchtype + ": " + timestampFormat();
+    }
     
 }

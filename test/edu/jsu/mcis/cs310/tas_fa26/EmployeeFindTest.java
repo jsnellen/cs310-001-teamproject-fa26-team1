@@ -1,6 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.EmployeeDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import org.junit.*;
 import static org.junit.Assert.*;
@@ -78,6 +79,20 @@ public class EmployeeFindTest {
         
         assertEquals("ID #93: Leist, Rodney J (#C1E4758D), Type: Temporary / Part-Time, Department: Warehouse, Active: 10/09/2015", e4.toString());
 
+    }
+    
+    @Test
+    public void testFindEmployee5() {
+        
+        EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
+        
+        Employee e5 = employeeDAO.find(1);
+        
+        assertEquals(
+            "ID #1: Chapell, George R (#021890C0), Type: Temporary / Part-Time, Department: Assembly, Active: 04/02/2016",
+            e5.toString()
+        );
+        
     }
     
 }

@@ -1,9 +1,5 @@
-
-
-
-
 package edu.jsu.mcis.cs310.tas_fa26;
-
+// Davian Test
 public class Badge {
 
     private final String id, description;
@@ -32,5 +28,5 @@ public class Badge {
         return s.toString();
 
     }
-
-}
+    
+    }
