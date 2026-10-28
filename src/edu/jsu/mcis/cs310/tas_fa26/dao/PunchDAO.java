@@ -13,6 +13,8 @@ import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 /**
  *
@@ -26,6 +28,10 @@ public class PunchDAO {
     private static final String QUERY_FIND =
             "SELECT * FROM event WHERE id = ?";
 
+    private static final String QUERY_LIST =
+            "SELECT * FROM event WHERE badgeid = ? " +
+             "AND DATE(timestamp) = ? ORDER BY timestamp";
+    
     private final DAOFactory factory;
 
     public PunchDAO(DAOFactory factory) {
@@ -105,5 +111,44 @@ public class PunchDAO {
 
         return punch;
     }
+    public ArrayList<Punch> list(Badge badge, LocalDate date) {
 
+         ArrayList<Punch> punches = new ArrayList<>();
+            Connection conn = factory.getConnection();
+
+            try {
+                PreparedStatement ps = conn.prepareStatement(QUERY_LIST);
+
+                ps.setString(1, badge.getId());
+                ps.setDate(2, java.sql.Date.valueOf(date));
+
+                ResultSet rs = ps.executeQuery();
+                
+                while (rs.next()) {
+
+                    int id = rs.getInt("id");
+                    int terminalid = rs.getInt("terminalid");
+
+                    LocalDateTime timestamp =
+                        rs.getTimestamp("timestamp").toLocalDateTime();
+
+                    int eventtypeid = rs.getInt("eventtypeid");
+
+                    EventType punchtype = EventType.values()[eventtypeid];
+
+                    Punch punch = new Punch(
+                        id, terminalid, badge, timestamp, punchtype
+                    );
+
+                    punches.add(punch);
+                }
+
+                rs.close();
+                ps.close();
+
+            } catch (SQLException e) {
+                throw new DAOException(e.getMessage());
+            }
+         return punches;
+    }
 }  
