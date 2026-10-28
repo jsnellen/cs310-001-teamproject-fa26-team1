@@ -2,13 +2,10 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.time.*;
 import java.util.*;
-<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.HashMap;
-=======
 import java.util.Locale;
 import java.util.ArrayList;
->>>>>>> 8fd9018 (Implemented JSON and Punch Create functionality)
 import java.time.temporal.ChronoUnit;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import java.time.format.DateTimeFormatter;
@@ -22,34 +19,68 @@ import com.github.cliftonlabs.json_simple.*;
  * 
  */
 public final class DAOUtility {
+    
+    private static final DateTimeFormatter TIMESTAMP_FORMAT =
+            DateTimeFormatter.ofPattern(
+                    "EEE MM/dd/yyyy HH:mm:ss", Locale.US);
+    
     private DAOUtility() {
         
     }
-    public static String getPunchListAsJSON(ArrayList<Punch> punchList){
-        JsonArray jsonArray = new JsonArray(); 
+    
+    public static String getPunchListAsJSON(
+            ArrayList<Punch> punchList) {
+        
+        JsonArray jsonArray = new JsonArray();
         
         for (Punch punch : punchList) {
             
             JsonObject jsonPunch = new JsonObject();
             
-            jsonPunch.put("id", String.valueOf(punch.getId()));
-            jsonPunch.put("terminalid", String.valueOf(punch.getTerminalid()));
-            jsonPunch.put("badgeid", punch.getBadge().getId());
-            jsonPunch.put("punchtype", punch.getPunchtype().toString());
+            jsonPunch.put("id",
+                    String.valueOf(punch.getId()));
             
-            DateTimeFormatter formatter =
-                    DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss", Locale.US);
+            jsonPunch.put("badgeid",
+                    punch.getBadge().getId());
+            
+            jsonPunch.put("terminalid",
+                    String.valueOf(punch.getTerminalid()));
+            
+            jsonPunch.put("punchtype",
+                    punch.getPunchtype().toString());
+            
+            jsonPunch.put("adjustmenttype",
+                    String.valueOf(punch.getAdjustmenttype()));
             
             jsonPunch.put("originaltimestamp",
-                    punch.getOriginaltimestamp().format(formatter).toUpperCase(Locale.US));
+                    punch.getOriginaltimestamp()
+                            .format(TIMESTAMP_FORMAT)
+                            .toUpperCase(Locale.US));
+            
+            String adjustedTimestamp;
+            
+            if (punch.getAdjustedtimestamp() == null) {
+                
+                adjustedTimestamp = "";
+                
+            }
+            else {
+                
+                adjustedTimestamp = punch.getAdjustedtimestamp()
+                        .format(TIMESTAMP_FORMAT)
+                        .toUpperCase(Locale.US);
+                
+            }
+            
             jsonPunch.put("adjustedtimestamp",
-                    punch.getAdjustedtimestamp().format(formatter).toUpperCase(Locale.US));
-            jsonPunch.put("adjustmenttype", punch.getAdjustmenttype());
-                    
+                    adjustedTimestamp);
             
             jsonArray.add(jsonPunch);
+            
         }
+        
         return Jsoner.serialize(jsonArray);
+        
     }
-
 }
+    
