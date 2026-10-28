@@ -58,7 +58,7 @@ public class BadgeFindTest {
         /* Compare to Expected Values */
         
         assertEquals("#D2CC71D4 (Lawson, Matthew J)", b3.toString());
-
+    
     }
     
 }

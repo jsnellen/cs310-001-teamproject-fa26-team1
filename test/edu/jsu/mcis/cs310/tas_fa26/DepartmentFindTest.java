@@ -60,5 +60,35 @@ public class DepartmentFindTest {
         assertEquals("#8 (Shipping), Terminal ID: 107", d3.toString());
 
     }
+@Test
+public void testFindDepartment4() {
 
+    DepartmentDAO departmentDAO = daoFactory.getDepartmentDAO();
+
+    /* Retrieve Department from Database */
+
+    Department d4 = departmentDAO.find(2);
+
+    /* Compare to Expected Values */
+
+    assertNotNull(d4);
+    assertTrue(d4.toString().startsWith("#2 ("));
+
+}
+
+@Test
+public void testFindDepartment5() {
+
+    DepartmentDAO departmentDAO = daoFactory.getDepartmentDAO();
+
+    /* Retrieve Department from Database */
+
+    Department d5 = departmentDAO.find(3);
+
+    /* Compare to Expected Values */
+
+    assertNotNull(d5);
+    assertTrue(d5.toString().startsWith("#3 ("));
+
+}   
 }

@@ -1,3 +1,4 @@
+
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.sql.*;
@@ -9,7 +10,7 @@ public final class DAOFactory {
     private static final String PROPERTY_PASSWORD = "password";
 
     private final String url, username, password;
-    
+
     private Connection conn = null;
 
     public DAOFactory(String prefix) {
@@ -35,7 +36,9 @@ public final class DAOFactory {
     public BadgeDAO getBadgeDAO() {
         return new BadgeDAO(this);
     }
+
     public DepartmentDAO getDepartmentDAO() {
-    return new DepartmentDAO(this);
-}
+        return new DepartmentDAO(this);
+    }
+
 }
