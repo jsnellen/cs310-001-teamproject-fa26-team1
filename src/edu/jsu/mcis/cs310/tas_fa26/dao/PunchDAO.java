@@ -11,6 +11,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 
 /**
@@ -25,6 +27,10 @@ public class PunchDAO {
     
     private static final String QUERY_FIND =
             "SELECT * FROM event WHERE id = ?";
+    
+    private static final String QUERY_LIST =
+        "SELECT * FROM event WHERE badgeid = ? AND DATE(timestamp) = ?";
+
 
     private final DAOFactory daoFactory;
 
@@ -191,5 +197,80 @@ public class PunchDAO {
         return punch;
         
     }
+      
+        public ArrayList<Punch> list(Badge badgeparam, LocalDate ts) {
+
+        Punch punch = null;
+        ArrayList<Punch> punchlist = new ArrayList<>();
+
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (conn.isValid(0)) {
+
+                ps = conn.prepareStatement(QUERY_LIST);
+                ps.setString(1, badgeparam.getId());
+                ps.setDate(2, java.sql.Date.valueOf(ts));
+
+                boolean hasresults = ps.execute();
+
+                if (hasresults) {
+
+                    rs = ps.getResultSet();
+
+                    while (rs.next()) {
+
+                        int terminalid = rs.getInt("terminalid");
+                        int id = rs.getInt("id");
+                        String badge = rs.getString("badgeid");
+                        Badge badgegetter = new Badge(badge, null);
+                        EventType eventtypeid = EventType.eventtypetoInt(rs.getInt("eventtypeid"));
+                        Timestamp timestamp = rs.getTimestamp("timestamp");
+                        LocalDateTime originaltimestamp = timestamp.toLocalDateTime();
+                        
+                        
+                        
+                        punch = new Punch(id, terminalid, badgegetter, originaltimestamp, eventtypeid);
+                        punchlist.add(punch);
+                        
+
+                    }
+
+                }
+
+            }
+
+        } catch (SQLException e) {
+
+            throw new DAOException(e.getMessage());
+
+        } finally {
+
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+        }
+
+        return punchlist;
+
+    }
+
         
 }

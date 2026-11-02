@@ -1,6 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -17,6 +18,7 @@ public class Punch {
     private LocalDateTime originaltimestamp;
     private LocalDateTime adjustedtimestamp;
     private String adjustmenttype;
+    private LocalDate ts;
     
     public Punch(int terminalid, Badge badge, EventType punchtype){
         this.terminalid = terminalid;
@@ -33,6 +35,16 @@ public class Punch {
         this.punchtype = punchtype;
         
     }
+    
+    public Punch(int id, int terminalid, Badge badge, LocalDate ts, EventType punchtype){
+        this.id = id;
+        this.terminalid = terminalid;
+        this.badge = badge;
+        this.ts = ts;
+        this.punchtype = punchtype;
+        
+    }
+
     
     public int getTerminalid(){
         return this.terminalid;
