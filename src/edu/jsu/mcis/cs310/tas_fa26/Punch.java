@@ -1,10 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -20,13 +17,14 @@ public class Punch {
     private int id;
     private LocalDateTime originaltimestamp;
     private LocalDateTime adjustedtimestamp;
-    private PunchAdjustmentType adjustmenttype; 
-    
+    private LocalDate ts;
+    private PunchAdjustmentType adjustmenttype;
     
     public Punch(int terminalid, Badge badge, EventType punchtype){
         this.terminalid = terminalid;
         this.badge = badge;
         this.punchtype = punchtype;
+        this.originaltimestamp = LocalDateTime.now().withNano(0);
         this.adjustedtimestamp = null;
         this.adjustmenttype = PunchAdjustmentType.NONE;
     }
@@ -41,6 +39,16 @@ public class Punch {
         this.adjustmenttype = PunchAdjustmentType.NONE;
         
     }
+    
+    public Punch(int id, int terminalid, Badge badge, LocalDate ts, EventType punchtype){
+        this.id = id;
+        this.terminalid = terminalid;
+        this.badge = badge;
+        this.ts = ts;
+        this.punchtype = punchtype;
+        
+    }
+
     
     public int getTerminalid(){
         return this.terminalid;
@@ -235,6 +243,4 @@ public class Punch {
                 + ": " + formattedTime
                 + " (" + adjustmenttype + ")";
     }
-    
-    
 }
