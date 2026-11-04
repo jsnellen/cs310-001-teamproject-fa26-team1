@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
@@ -101,7 +101,7 @@ public class PunchDAO {
 
     }
 }
-=======
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -211,4 +211,4 @@ public class PunchDAO {
 
 }  
 
->>>>>>> 8fd9018 (Implemented JSON and Punch Create functionality)
+

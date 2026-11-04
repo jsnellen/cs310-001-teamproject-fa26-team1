@@ -2,13 +2,10 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.time.*;
 import java.util.*;
-<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.HashMap;
-=======
 import java.util.Locale;
 import java.util.ArrayList;
->>>>>>> 8fd9018 (Implemented JSON and Punch Create functionality)
 import java.time.temporal.ChronoUnit;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import java.time.format.DateTimeFormatter;
