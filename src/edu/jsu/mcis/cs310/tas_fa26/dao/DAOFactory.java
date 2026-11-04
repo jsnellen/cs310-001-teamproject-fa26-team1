@@ -9,7 +9,7 @@ public final class DAOFactory {
     private static final String PROPERTY_PASSWORD = "password";
 
     private final String url, username, password;
-    
+
     private Connection conn = null;
 
     public DAOFactory(String prefix) {
@@ -25,7 +25,6 @@ public final class DAOFactory {
         } catch (SQLException e) {
             throw new DAOException(e.getMessage());
         }
-
     }
 
     Connection getConnection() {
@@ -37,23 +36,22 @@ public final class DAOFactory {
     }
 
     public DepartmentDAO getDepartmentDAO() {
-    return new DepartmentDAO(this);
+        return new DepartmentDAO(this);
     }
-    
+
     public PunchDAO getPunchDAO() {
         return new PunchDAO(this);
     }
-    
+
     public ShiftDAO getShiftDAO() {
         return new ShiftDAO(this);
     }
-    
+
     public EmployeeDAO getEmployeeDAO() {
         return new EmployeeDAO(this);
     }
-    
+
     public AbsenteeismDAO getAbsenteeismDAO() {
         return new AbsenteeismDAO(this);
     }
-
 }
