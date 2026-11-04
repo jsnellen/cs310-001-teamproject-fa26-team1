@@ -1,5 +1,4 @@
 package edu.jsu.mcis.cs310.tas_fa26;
-
 public class Badge {
 
     private final String id, description;
@@ -28,5 +27,5 @@ public class Badge {
         return s.toString();
 
     }
-
-}
+    
+    }

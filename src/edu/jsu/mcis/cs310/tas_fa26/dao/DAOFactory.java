@@ -1,4 +1,3 @@
-
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.sql.*;
@@ -26,7 +25,6 @@ public final class DAOFactory {
         } catch (SQLException e) {
             throw new DAOException(e.getMessage());
         }
-
     }
 
     Connection getConnection() {
@@ -41,4 +39,19 @@ public final class DAOFactory {
         return new DepartmentDAO(this);
     }
 
+    public PunchDAO getPunchDAO() {
+        return new PunchDAO(this);
+    }
+
+    public ShiftDAO getShiftDAO() {
+        return new ShiftDAO(this);
+    }
+
+    public EmployeeDAO getEmployeeDAO() {
+        return new EmployeeDAO(this);
+    }
+
+    public AbsenteeismDAO getAbsenteeismDAO() {
+        return new AbsenteeismDAO(this);
+    }
 }

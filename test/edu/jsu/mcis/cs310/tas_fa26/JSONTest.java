@@ -1,6 +1,8 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.PunchDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.ShiftDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOUtility;
 import java.util.*;
@@ -55,7 +57,7 @@ public class JSONTest {
 
         }
         catch (Exception e) {
-            e.printStackTrace();
+            fail("JSON test failed: " + e.getMessage());
         }
 
     }
@@ -97,7 +99,7 @@ public class JSONTest {
 
         }
         catch (Exception e) {
-            e.printStackTrace();
+            fail("JSON test failed: " + e.getMessage());
         }
 
     }
@@ -138,9 +140,101 @@ public class JSONTest {
 
         }
         catch (Exception e) {
-            e.printStackTrace();
+            fail("JSON test failed: " + e.getMessage());
         }
 
+    }
+    
+    @Test
+    public void testJSONDifferentEmployee() {
+        
+        try {
+            
+            BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+            PunchDAO punchDAO = daoFactory.getPunchDAO();
+            
+            Punch punch = punchDAO.find(1087);
+            
+            assertNotNull("Expected punch record to exist", punch);
+            
+            ArrayList<Punch> punches = new ArrayList<>();
+            punches.add(punch);
+            
+            String json = DAOUtility.getPunchListAsJSON(punches);
+            
+            Object parsed = Jsoner.deserialize(json);
+            assertTrue(parsed instanceof JsonArray);
+            
+            JsonArray result = (JsonArray) parsed;
+            assertEquals(1, result.size());
+            
+            JsonObject item = (JsonObject) result.get(0);
+            
+            assertEquals("1087", item.get("id"));
+            assertEquals(punch.getBadge().getId(), item.get("badgeid"));
+            assertEquals(
+                    String.valueOf(punch.getTerminalid()),
+                    item.get("terminalid"));
+            assertEquals(punch.getPunchtype().toString(),
+                    item.get("punchtype"));
+            
+        }
+        catch (Exception e) {
+            
+            fail("Different-employee JSON test failed: " +
+                    e.getMessage());
+            
+        }
+        
+    }
+    
+    @Test
+    public void testJSONUnadjustedPunch() {
+        
+        try {
+            
+            BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+            PunchDAO punchDAO = daoFactory.getPunchDAO();
+            
+            Punch storedPunch = punchDAO.find(1087);
+            assertNotNull("Expected punch record to exist", storedPunch);
+            
+            Punch punch = new Punch(
+                    999,
+                    storedPunch.getBadge(),
+                    storedPunch.getPunchtype());
+            
+            ArrayList<Punch> punches = new ArrayList<>();
+            punches.add(punch);
+            
+            String json = DAOUtility.getPunchListAsJSON(punches);
+            
+            Object parsed = Jsoner.deserialize(json);
+            assertTrue(parsed instanceof JsonArray);
+            
+            JsonArray result = (JsonArray) parsed;
+            assertEquals(1, result.size());
+            
+            JsonObject item = (JsonObject) result.get(0);
+            
+            assertEquals("0", item.get("id"));
+            assertEquals(
+                    storedPunch.getBadge().getId(),
+                    item.get("badgeid"));
+            assertEquals("999", item.get("terminalid"));
+            assertEquals("", item.get("adjustedtimestamp"));
+            
+            assertNull(punch.getAdjustedtimestamp());
+            
+        }
+        
+        catch (Exception e) {
+            
+            fail("Unadjusted-punch JSON test failed: " +
+                    e.getMessage());
+            
+        }
+        
     }
 
 }
