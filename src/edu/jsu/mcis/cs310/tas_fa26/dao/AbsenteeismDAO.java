@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -152,4 +153,11 @@ public class AbsenteeismDAO {
         
     }
     
+=======
+package edu.jsu.mcis.cs310.tas_fa26.dao;
+
+
+public class AbsenteeismDAO {
+    
+>>>>>>> eb732f697c4fc40bd6894d2ffcb7931f4b6818cb
 }
