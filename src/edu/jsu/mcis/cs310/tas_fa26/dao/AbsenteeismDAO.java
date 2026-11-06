@@ -5,12 +5,6 @@
  */
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
-/**
- *
- * @author Davian Turner
- */
-
-
 import edu.jsu.mcis.cs310.tas_fa26.Absenteeism;
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import java.math.BigDecimal;
@@ -121,7 +115,7 @@ public class AbsenteeismDAO {
                 
                 ps = conn.prepareStatement(QUERY_CREATE);
                 ps.setString(1, absenteeism.getEmployee().getBadge().getId());
-                ps.setDate(2, java.sql.Date.valueOf(absenteeism.getPayPeriod()));
+                ps.setDate(2, java.sql.Date.valueOf(absenteeism.getPayperiod()));
                 ps.setBigDecimal(3, absenteeism.getPercentage());
                 ps.setBigDecimal(4, absenteeism.getPercentage());
                 
@@ -153,10 +147,4 @@ public class AbsenteeismDAO {
         
     }
     
-
-package edu.jsu.mcis.cs310.tas_fa26.dao;
-
-
-public class AbsenteeismDAO {
-    
-
+}
