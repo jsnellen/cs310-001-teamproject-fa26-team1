@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- *
+ * <p></p>
  * @author john c.
  */
 public class ShiftDAO {
@@ -23,12 +23,21 @@ public class ShiftDAO {
 
     private final DAOFactory daoFactory;
 
+    /**
+     * 
+     * @param daoFactory 
+     */
     ShiftDAO(DAOFactory daoFactory) {
 
         this.daoFactory = daoFactory;
 
     }
 
+    /**
+     * 
+     * @param id
+     * @return 
+     */
     public Shift find(int id) {
         
         Shift shift = null;
@@ -108,6 +117,11 @@ public class ShiftDAO {
         
     }
     
+    /**
+     * 
+     * @param badge
+     * @return 
+     */
     public Shift find(Badge badge) {
         
         Shift shift = null;

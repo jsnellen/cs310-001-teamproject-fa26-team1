@@ -3,7 +3,7 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 /**
- *
+ *<p></p>
  * @author john c.
  */
 public class Employee {
@@ -16,6 +16,18 @@ public class Employee {
     private final Shift shift;
     private final EmployeeType employeetype;
     
+    /**
+     * 
+     * @param id
+     * @param firstname
+     * @param middlename
+     * @param lastname
+     * @param active
+     * @param badge
+     * @param department
+     * @param shift
+     * @param employeetype 
+     */
     public Employee(
             int id,
             String firstname,
@@ -39,6 +51,10 @@ public class Employee {
         
     }
     
+    /**
+     * 
+     * @return 
+     */
     public int getId() {
         return id;
     }
@@ -75,6 +91,10 @@ public class Employee {
         return employeetype;
     }
     
+    /**
+     * 
+     * @return 
+     */
     @Override
     public String toString() {
         

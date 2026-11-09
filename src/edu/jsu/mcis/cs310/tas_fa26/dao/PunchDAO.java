@@ -271,6 +271,82 @@ public class PunchDAO {
         return punchlist;
 
     }
+        
+    public ArrayList<Punch> list(Badge b, LocalDate begin, LocalDate end) {
+
+        Punch punch = null;
+        ArrayList<Punch> punchlist = new ArrayList<>();
+
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (conn.isValid(0)) {
+
+                ps = conn.prepareStatement(QUERY_LIST);
+                ps.setString(1, b.getId());
+                ps.setDate(2, java.sql.Date.valueOf(begin));
+                ps.setDate(3, java.sql.Date.valueOf(end));
+                
+
+                boolean hasresults = ps.execute();
+
+                if (hasresults) {
+
+                    rs = ps.getResultSet();
+
+                    while (rs.next()) {
+
+                        int terminalid = rs.getInt("terminalid");
+                        int id = rs.getInt("id");
+                        String badge = rs.getString("badgeid");
+                        Badge badgegetter = new Badge(badge, null);
+                        EventType eventtypeid = EventType.eventtypetoInt(rs.getInt("eventtypeid"));
+                        Timestamp timestamp = rs.getTimestamp("timestamp");
+                        LocalDateTime originaltimestamp = timestamp.toLocalDateTime();
+                        
+                        
+                        
+                        punch = new Punch(id, terminalid, badgegetter, originaltimestamp, eventtypeid);
+                        punchlist.add(punch);
+                        
+
+                    }
+
+                }
+
+            }
+
+        } catch (SQLException e) {
+
+            throw new DAOException(e.getMessage());
+
+        } finally {
+
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+        }
+
+        return punchlist;
+
+    }
 
         
 }

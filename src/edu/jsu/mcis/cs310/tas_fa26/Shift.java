@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Map; 
 /**
- *
+ *<p></p>
  * @author john c.
  */
 public class Shift {
@@ -15,6 +15,10 @@ public class Shift {
     
     private final int lunchduration, shiftduration;
 
+    /**
+     * 
+     * @param values 
+     */
     public Shift(Map<String, String> values) {
         
         id = Integer.parseInt(values.get("id"));
@@ -37,6 +41,12 @@ public class Shift {
         
     }
     
+    /**
+     * 
+     * @param start
+     * @param stop
+     * @return 
+     */
     private int calculateDuration(LocalTime start, LocalTime stop) {
         
         long minutes = Duration.between(start, stop).toMinutes();
@@ -54,6 +64,10 @@ public class Shift {
         
     }
     
+    /**
+     * 
+     * @return 
+     */
     public int getId() {
         return id;      
     }
@@ -102,6 +116,10 @@ public class Shift {
         return shiftduration;      
     }
     
+    /**
+     * 
+     * @return 
+     */
     @Override
     public String toString() {
         

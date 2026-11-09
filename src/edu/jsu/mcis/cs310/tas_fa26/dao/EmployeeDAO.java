@@ -9,7 +9,7 @@ import java.sql.*;
 import java.time.LocalDateTime;
 
 /**
- *
+ * <p></p>
  * @author john c.
  */
 public class EmployeeDAO {
@@ -22,12 +22,21 @@ public class EmployeeDAO {
 
     private final DAOFactory daoFactory;
     
+    /**
+     * 
+     * @param daoFactory 
+     */
     EmployeeDAO (DAOFactory daoFactory) {
         
         this.daoFactory = daoFactory;
         
     }
     
+    /**
+     * 
+     * @param id
+     * @return 
+     */
     public Employee find(int id) {
         
         Employee employee = null;
@@ -137,6 +146,11 @@ public class EmployeeDAO {
         
     }
     
+    /**
+     * 
+     * @param badge
+     * @return 
+     */
     public Employee find(Badge badge) {
         
         Employee employee = null;
