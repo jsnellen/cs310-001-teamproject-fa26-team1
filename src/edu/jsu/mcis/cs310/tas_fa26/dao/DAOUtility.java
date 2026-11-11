@@ -2,21 +2,19 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.time.*;
 import java.util.*;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.time.temporal.ChronoUnit;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
-
 import java.time.format.DateTimeFormatter;
-
 import com.github.cliftonlabs.json_simple.*;
-
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * 
@@ -26,28 +24,31 @@ import edu.jsu.mcis.cs310.tas_fa26.EventType;
  * 
  */
     public final class DAOUtility {
-        public static int calculateTotalMinutes(
+            public static int calculateTotalMinutes(
             ArrayList<Punch> dailypunchlist, Shift shift) {
 
+        if (dailypunchlist == null || dailypunchlist.isEmpty()) {
+            return 0;
+        }
+
         int totalMinutes = 0;
-            LocalDateTime clockInTime = null;
-            
-            boolean lunchTaken = false;
-            boolean waitingForClockIn = false;
+        LocalDateTime clockInTime = null;
+        boolean lunchTaken = false;
+        boolean waitingForClockIn = false;
 
         for (Punch punch : dailypunchlist) {
 
             if (punch.getPunchtype() == EventType.CLOCK_IN) {
 
-            if (waitingForClockIn) {
-                lunchTaken = true;
-                waitingForClockIn = false;
-            }
+                if (waitingForClockIn) {
+                    lunchTaken = true;
+                    waitingForClockIn = false;
+                }
 
-            clockInTime = punch.getAdjustedtimestamp();
+                clockInTime = punch.getAdjustedtimestamp();
 
-        } else if (punch.getPunchtype() == EventType.CLOCK_OUT
-                && clockInTime != null) {
+            } else if (punch.getPunchtype() == EventType.CLOCK_OUT
+                    && clockInTime != null) {
 
                 LocalDateTime clockOutTime = punch.getAdjustedtimestamp();
 
@@ -63,26 +64,57 @@ import edu.jsu.mcis.cs310.tas_fa26.EventType;
 
                 clockInTime = null;
                 waitingForClockIn = true;
-            }
 
-            else if (punch.getPunchtype() == EventType.TIME_OUT) {
+            } else if (punch.getPunchtype() == EventType.TIME_OUT) {
                 clockInTime = null;
             }
-            
         }
-            
-            // Deduct lunch if no lunch break was recorded
-            if (!lunchTaken && totalMinutes > shift.getLunchThreshold()) {
-                totalMinutes -= shift.getLunchDuration();
-            }
-     
-                return totalMinutes;
+
+        DayOfWeek day = dailypunchlist.get(0).getOriginaltimestamp().getDayOfWeek();
+        boolean isWeekday = (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY);
+
+        if (isWeekday && !lunchTaken && totalMinutes > shift.getLunchThreshold()) {
+            totalMinutes -= shift.getLunchDuration();
+        }
+
+        return totalMinutes;
     }
     
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
             DateTimeFormatter.ofPattern(
                     "EEE MM/dd/yyyy HH:mm:ss", Locale.US);
-    
+
+    public static BigDecimal calculateAbsenteeism(
+            ArrayList<Punch> punchList,
+            Shift s) {
+
+        Map<LocalDate, ArrayList<Punch>> punchesByDay = new TreeMap<>();
+
+        for (Punch punch : punchList) {
+            LocalDate date = punch.getOriginaltimestamp().toLocalDate();
+            punchesByDay.computeIfAbsent(date, k -> new ArrayList<>()).add(punch);
+        }
+
+        int totalMinutesWorked = 0;
+
+        for (ArrayList<Punch> dailyPunches : punchesByDay.values()) {
+            totalMinutesWorked += calculateTotalMinutes(dailyPunches, s);
+        }
+
+        int dailyScheduledMinutes = s.getShiftDuration()
+                - s.getLunchDuration();
+
+        int weeklyScheduledMinutes = dailyScheduledMinutes * 5;
+
+        double percentage = ((double) (weeklyScheduledMinutes - totalMinutesWorked)
+                / weeklyScheduledMinutes) * 100.0;
+
+        BigDecimal absenteeism = BigDecimal.valueOf(percentage)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        return absenteeism;
+    }
+
     private DAOUtility() {
         
     }
