@@ -24,31 +24,68 @@ import java.math.RoundingMode;
  * 
  */
     public final class DAOUtility {
-            public static int calculateTotalMinutes(
+           public static int calculateTotalMinutes(
             ArrayList<Punch> dailypunchlist, Shift shift) {
 
-        if (dailypunchlist == null || dailypunchlist.isEmpty()) {
-            return 0;
-        }
-
         int totalMinutes = 0;
-        LocalDateTime clockInTime = null;
-        boolean lunchTaken = false;
-        boolean waitingForClockIn = false;
+        
+            int dailyMinutes = 0;
+            LocalDate currentDay = null;
+        
+            System.out.println("DEBUG Shift Duration: " + shift.getShiftDuration());
+            System.out.println("DEBUG Lunch Threshold: " + shift.getLunchThreshold());
+            System.out.println("DEBUG Lunch Duration: " + shift.getLunchDuration());
+            System.out.println("DEBUG Shift: " + shift.getDescription());
+            System.out.println("DEBUG Lunch Start: " + shift.getLunchStart());
+            System.out.println("DEBUG Lunch Stop: " + shift.getLunchStop());
+            
+            LocalDateTime clockInTime = null;
+            
+            boolean lunchTaken = false;
+            boolean waitingForClockIn = false;
 
         for (Punch punch : dailypunchlist) {
+            
+            LocalDate punchDay = punch.getAdjustedtimestamp().toLocalDate();
+            
+            if (currentDay == null) {
+                 currentDay = punchDay;
+                 
+            }
+            
+            if (!punchDay.equals(currentDay)) {
+
+                System.out.println("DEBUG Day: " + currentDay
+                        + " | Minutes: " + dailyMinutes
+                        + " | Lunch Taken: " + lunchTaken);
+                
+                if (!lunchTaken && dailyMinutes > shift.getLunchThreshold()) {
+                    totalMinutes -= shift.getLunchDuration();
+                    System.out.println("DEBUG Lunch deducted for: " + currentDay);
+    
+                }
+
+                currentDay = punchDay;
+                dailyMinutes = 0;
+                lunchTaken = false;
+                waitingForClockIn = false;
+                
+                }
+            
+            System.out.println("DEBUG Punch: " + punch.getPunchtype()
+                     + " | " + punch.getAdjustedtimestamp());
 
             if (punch.getPunchtype() == EventType.CLOCK_IN) {
 
-                if (waitingForClockIn) {
-                    lunchTaken = true;
-                    waitingForClockIn = false;
-                }
+            if (waitingForClockIn) {
+                lunchTaken = true;
+                waitingForClockIn = false;
+            }
 
-                clockInTime = punch.getAdjustedtimestamp();
+            clockInTime = punch.getAdjustedtimestamp();
 
-            } else if (punch.getPunchtype() == EventType.CLOCK_OUT
-                    && clockInTime != null) {
+        } else if (punch.getPunchtype() == EventType.CLOCK_OUT
+                && clockInTime != null) {
 
                 LocalDateTime clockOutTime = punch.getAdjustedtimestamp();
 
@@ -59,25 +96,34 @@ import java.math.RoundingMode;
 
                     if (minutesWorked > 0) {
                         totalMinutes += (int) minutesWorked;
+                        dailyMinutes += (int) minutesWorked;
                     }
                 }
 
                 clockInTime = null;
                 waitingForClockIn = true;
+            }
 
-            } else if (punch.getPunchtype() == EventType.TIME_OUT) {
+            else if (punch.getPunchtype() == EventType.TIME_OUT) {
                 clockInTime = null;
             }
+            
         }
-
-        DayOfWeek day = dailypunchlist.get(0).getOriginaltimestamp().getDayOfWeek();
-        boolean isWeekday = (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY);
-
-        if (isWeekday && !lunchTaken && totalMinutes > shift.getLunchThreshold()) {
-            totalMinutes -= shift.getLunchDuration();
-        }
-
-        return totalMinutes;
+            
+            System.out.println("DEBUG Final Day: " + currentDay
+                    + " | Minutes: " + dailyMinutes
+                    + " | Lunch Taken: " + lunchTaken);
+            
+            // Deduct lunch for the final workday if necessary
+            if (!lunchTaken && dailyMinutes > shift.getLunchThreshold()) {
+                 totalMinutes -= shift.getLunchDuration();
+            }
+            
+                System.out.println("DEBUG Final Day After Lunch: " + totalMinutes);
+                 
+                System.out.println("DEBUG Total Minutes: " + totalMinutes);
+                        
+                return totalMinutes;
     }
     
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
@@ -173,4 +219,33 @@ import java.math.RoundingMode;
         return Jsoner.serialize(jsonArray);
         
     }
+    
+    public static String getPunchListPlusTotalsAsJSON(
+        ArrayList<Punch> punchlist, Shift shift) {
+
+            int totalMinutes = calculateTotalMinutes(punchlist, shift);
+            double absenteeism = ((2400.0 - totalMinutes) / 2400.0) * 100;
+
+            String absenteeismFormatted = String.format(
+                    Locale.US, "%.2f%%", absenteeism);
+
+            JsonObject jsonResult = new JsonObject();
+            jsonResult.put("absenteeism", absenteeismFormatted);
+            jsonResult.put("totalminutes", totalMinutes);
+
+            String punchlistJSON = getPunchListAsJSON(punchlist);
+
+            JsonArray punchlistArray;
+
+            try {
+                punchlistArray = (JsonArray) Jsoner.deserialize(punchlistJSON);
+            } catch (JsonException e) {
+                throw new IllegalStateException("Unable to parse punch list JSON", e);
+            }
+
+            jsonResult.put("punchlist", punchlistArray);
+
+            return Jsoner.serialize(jsonResult);
+    }
+
 }
