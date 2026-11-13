@@ -30,6 +30,9 @@ public class PunchDAO {
     
     private static final String QUERY_LIST =
         "SELECT * FROM event WHERE badgeid = ? AND DATE(timestamp) = ?";
+    
+    private static final String QUERY_LIST_RANGE =
+        "SELECT * FROM event WHERE badgeid = ? AND DATE(timestamp) BETWEEN ? AND ? ORDER BY timestamp";
 
 
     private final DAOFactory daoFactory;
@@ -286,7 +289,7 @@ public class PunchDAO {
 
             if (conn.isValid(0)) {
 
-                ps = conn.prepareStatement(QUERY_LIST);
+                ps = conn.prepareStatement(QUERY_LIST_RANGE);
                 ps.setString(1, b.getId());
                 ps.setDate(2, java.sql.Date.valueOf(begin));
                 ps.setDate(3, java.sql.Date.valueOf(end));

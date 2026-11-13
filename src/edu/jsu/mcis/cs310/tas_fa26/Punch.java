@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  *
- * @author dmiddlebrooks@stu.jsu.edu
+ * @author 
  */
 public class Punch {
     private int terminalid;
@@ -212,9 +212,7 @@ public class Punch {
             long intervalSecondsForStop = shift.getRoundInterval() * 60L;
 
             if (secondsFromStop >= -graceSeconds
-                && secondsFromStop <= intervalSecondsForStop / 2
-                && !(secondsFromStop > 0
-                     && (seconds / 60) % interval == 0)) {
+                && secondsFromStop <= intervalSecondsForStop / 2) {
 
                 adjustedtimestamp = shiftStop;
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
