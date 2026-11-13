@@ -12,12 +12,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 
-/**
- *
- * @author Davian Turner
- */
 public class AbsenteeismDAO {
     
     private static final String QUERY_FIND = 
@@ -30,121 +28,69 @@ public class AbsenteeismDAO {
     private final DAOFactory daoFactory;
 
     AbsenteeismDAO(DAOFactory daoFactory) {
-
         this.daoFactory = daoFactory;
-
     }
 
     public Absenteeism find(Employee employee, LocalDate payPeriodDate) {
         
         Absenteeism absenteeism = null;
-        
         PreparedStatement ps = null;
         ResultSet rs = null;
         
+        LocalDate sunday = payPeriodDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        
         try {
-            
             Connection conn = daoFactory.getConnection();
             
             if (conn.isValid(0)) {
-                
                 ps = conn.prepareStatement(QUERY_FIND);
-                ps.setString(1, employee.getBadge().getId());
-                ps.setDate(2, java.sql.Date.valueOf(payPeriodDate));
+                ps.setInt(1, employee.getId());
+                ps.setDate(2, java.sql.Date.valueOf(sunday));
                 
                 rs = ps.executeQuery();
                 
                 if (rs.next()) {
-                    
-                    BigDecimal percentage = rs.getBigDecimal("percentage");
-                    absenteeism = new Absenteeism(employee, payPeriodDate, percentage);
-                    
+                    BigDecimal percentage = BigDecimal.valueOf(rs.getDouble("percentage"));
+                    absenteeism = new Absenteeism(employee, sunday, percentage);
                 }
-                
             }
-            
         } catch (SQLException e) {
-            
             throw new DAOException(e.getMessage());
-            
         } finally {
-            
             if (rs != null) {
-                
-                try {
-                    
-                    rs.close();
-                    
-                } catch (SQLException e) {
-                    
-                    throw new DAOException(e.getMessage());
-                    
-                }
-                
+                try { rs.close(); } catch (SQLException e) { throw new DAOException(e.getMessage()); }
             }
-            
             if (ps != null) {
-                
-                try {
-                    
-                    ps.close();
-                    
-                } catch (SQLException e) {
-                    
-                    throw new DAOException(e.getMessage());
-                    
-                }
-                
+                try { ps.close(); } catch (SQLException e) { throw new DAOException(e.getMessage()); }
             }
-            
         }
         
         return absenteeism;
-        
     }
     
     public void create(Absenteeism absenteeism) {
         
         PreparedStatement ps = null;
+        LocalDate sunday = absenteeism.getPayperiod().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
         
         try {
-            
             Connection conn = daoFactory.getConnection();
             
             if (conn.isValid(0)) {
-                
                 ps = conn.prepareStatement(QUERY_CREATE);
-                ps.setString(1, absenteeism.getEmployee().getBadge().getId());
-                ps.setDate(2, java.sql.Date.valueOf(absenteeism.getPayperiod()));
-                ps.setBigDecimal(3, absenteeism.getPercentage());
-                ps.setBigDecimal(4, absenteeism.getPercentage());
+                ps.setInt(1, absenteeism.getEmployee().getId());
+                ps.setDate(2, java.sql.Date.valueOf(sunday));
+                ps.setDouble(3, absenteeism.getPercentage().doubleValue());
+                ps.setDouble(4, absenteeism.getPercentage().doubleValue());
                 
                 ps.executeUpdate();
-                
             }
-            
         } catch (SQLException e) {
-            
             throw new DAOException(e.getMessage());
-            
         } finally {
-            
             if (ps != null) {
-                
-                try {
-                    
-                    ps.close();
-                    
-                } catch (SQLException e) {
-                    
-                    throw new DAOException(e.getMessage());
-                    
-                }
-                
+                try { ps.close(); } catch (SQLException e) { throw new DAOException(e.getMessage()); }
             }
-            
         }
-        
     }
-    
 }
