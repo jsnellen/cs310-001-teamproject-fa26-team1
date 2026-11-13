@@ -4,6 +4,7 @@ import edu.jsu.mcis.cs310.tas_fa26.dao.PunchDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOUtility;
 import edu.jsu.mcis.cs310.tas_fa26.dao.EmployeeDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
+import edu.jsu.mcis.cs310.tas_fa26.dao.ShiftDAO;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -273,6 +274,71 @@ public class JSONTest2 {
             assertTrue(absenteeism.matches("-?\\d+\\.\\d{2}%"));
             
         }
+        
     }
     
+    @Test
+    public void testJSONEmptyPunchList() throws Exception {
+
+        // Create an empty list of punches
+        ArrayList<Punch> punchlist = new ArrayList<>();
+
+        // Retrieve a valid shift
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        Shift shift = shiftDAO.find(1);
+
+        // Generate JSON for the empty punch list
+        String actualJSON =
+                DAOUtility.getPunchListPlusTotalsAsJSON(punchlist, shift);
+
+        // Convert the JSON string into an object
+        JsonObject actual =
+                (JsonObject) Jsoner.deserialize(actualJSON);
+
+        // Verify the total accrued minutes
+        assertEquals(0, ((Number) actual.get("totalminutes")).intValue());
+
+        // Verify that the punch list is empty
+        JsonArray punches = (JsonArray) actual.get("punchlist");
+        assertTrue(punches.isEmpty());
+        
+    }
+
+    @Test
+    public void testJSONUnmatchedClockIn() throws Exception {
+
+        // Retrieve a valid punch and its shift
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
+
+        Punch p = punchDAO.find(3634);
+        assertEquals(EventType.CLOCK_IN, p.getPunchtype());
+
+        Employee employee = employeeDAO.find(p.getBadge());
+        Shift shift = employee.getShift();
+
+        // Create a list with only one punch
+        ArrayList<Punch> punchlist = new ArrayList<>();
+        punchlist.add(p);
+
+        // Adjust the punch using its shift rules
+        p.adjust(shift);
+
+        // Generate JSON
+        String actualJSON =
+                DAOUtility.getPunchListPlusTotalsAsJSON(punchlist, shift);
+
+        // Deserialize the JSON
+        JsonObject actual =
+                (JsonObject) Jsoner.deserialize(actualJSON);
+
+        // Verify that an unmatched punch earns no minutes
+        assertEquals(0, ((Number) actual.get("totalminutes")).intValue());
+
+        // Verify the punch is still included in the JSON
+        JsonArray punches = (JsonArray) actual.get("punchlist");
+        assertEquals(1, punches.size());
+        
+    }
+
 }
