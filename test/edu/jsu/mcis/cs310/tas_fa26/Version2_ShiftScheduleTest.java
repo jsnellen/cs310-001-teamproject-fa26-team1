@@ -9,6 +9,7 @@ import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.Month;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
@@ -321,6 +322,108 @@ public class Version2_ShiftScheduleTest {
         Absenteeism a3 = new Absenteeism(e, ts, percentage);
         
         assertEquals("#3282F212 (Pay Period Starting 09-23-2018): -41.03%", a3.toString());
+        
+    }
+    
+    @Test
+    public void test4IndividualOverrideIsolation() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        // Employee with the temporary Wednesday Off override
+        Badge b1 = badgeDAO.find("0FFA272B");
+        
+        // Employee without that indivdual override
+        Badge b2 = badgeDAO.find("76B87761");
+        
+        LocalDate ts = LocalDate.of(2018, Month.SEPTEMBER, 9);
+        
+        Shift s1 = shiftDAO.find(b1, ts);
+        Shift s2 = shiftDAO.find(b2, ts);
+        
+        // Wednesday should be a day off for employee 1
+        DailySchedule wednesday1 =
+                s1.getDailySchedule(DayOfWeek.WEDNESDAY);
+        
+        assertEquals(
+                wednesday1.getShiftStart(),
+                wednesday1.getShiftStop()
+        );
+        
+        // Wednesday should remain a regular workday for employee 2
+        DailySchedule wednesday2 =
+                s2.getDailySchedule(DayOfWeek.WEDNESDAY);
+        
+        assertFalse(
+                wednesday2.getShiftStart().equals(
+                wednesday2.getShiftStop()
+                )
+        );
+        
+    }
+    
+    @Test
+    public void test5RecurringOverrideAcrossPayPeriods() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        Badge b = badgeDAO.find("3282F212");
+        
+        // Retrieve the employee's default shift
+        Shift defaultShift = shiftDAO.find(b);
+        
+        // Pay period starting September 16
+        LocalDate firstDate =
+                LocalDate.of(2018, Month.SEPTEMBER, 16);
+        
+        Shift firstShift = shiftDAO.find(b, firstDate);
+        
+        // Pay period starting September 23
+        LocalDate secondDate =
+                LocalDate.of(2018, Month.SEPTEMBER, 23);
+        
+        Shift secondShift = shiftDAO.find(b, secondDate);
+        
+        // Retrieve Friday schedules
+        DailySchedule defaultFriday =
+                defaultShift.getDailySchedule(DayOfWeek.FRIDAY);
+        
+        DailySchedule firstFriday =
+                firstShift.getDailySchedule(DayOfWeek.FRIDAY);
+        
+        DailySchedule secondFriday =
+                secondShift.getDailySchedule(DayOfWeek.FRIDAY);
+        
+        // The recurring override should change Friday's schedule
+        assertFalse(
+                defaultFriday.getShiftStop().equals(
+                firstFriday.getShiftStop()
+                )
+        );
+        
+        // The recurring override should still apply in the next pay period
+        assertFalse(
+                defaultFriday.getShiftStop().equals(
+                secondFriday.getShiftStop()
+                )
+        );
+        
+        assertEquals(
+                firstFriday.getShiftStart(),
+                secondFriday.getShiftStart()
+        );
+        
+        assertEquals(
+                firstFriday.getShiftStop(),
+                secondFriday.getShiftStop()
+        );
+        
+        assertEquals(
+                LocalTime.of(14, 30),
+                firstFriday.getShiftStop()
+        );
         
     }
     

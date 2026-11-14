@@ -1,7 +1,12 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
+import java.time.LocalDate;
+import java.time.DayOfWeek;
+import java.time.temporal.TemporalAdjusters;
+import java.sql.Timestamp;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
+import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,15 +16,41 @@ import java.util.Map;
 
 /**
  * <p></p>
+ * 
  * @author john c.
  */
 public class ShiftDAO {
     
     private static final String QUERY_FIND = 
-            "SELECT * FROM shift WHERE id = ?";
+            "SELECT s.id, s.description, "
+            + "ds.shiftstart, ds.shiftstop, "
+            + "ds.roundinterval, ds.graceperiod, "
+            + "ds.dockpenalty, ds.lunchstart, "
+            + "ds.lunchstop, ds.lunchthreshold "
+            + "FROM shift s "
+            + "JOIN dailyschedule ds "
+            + "ON s.dailyscheduleid = ds.id "
+            + "WHERE s.id = ?";
     
     private static final String QUERY_FIND_BY_BADGE =
             "SELECT shiftid FROM employee WHERE badgeid = ?";
+    
+    private static final String QUERY_OVERRIDES =
+            "SELECT ds.shiftstart, ds.shiftstop, "
+            + "ds.roundinterval, ds.graceperiod, "
+            + "ds.dockpenalty, ds.lunchstart, "
+            + "ds.lunchstop, ds.lunchthreshold "
+            + "FROM scheduleoverride so "
+            + "JOIN dailyschedule ds "
+            + "ON so.dailyscheduleid = ds.id "
+            + "WHERE so.day = ? "
+            + "AND (so.badgeid IS NULL OR so.badgeid = ?) "
+            + "AND so.start < ? "
+            + "AND (so.end IS NULL OR so.end >= ?) "
+            + "ORDER BY "
+            + "(so.end IS NULL) ASC, "
+            + "(so.badgeid IS NULL) ASC, "
+            + "so.start ASC, so.id ASC";
 
     private final DAOFactory daoFactory;
 
@@ -187,6 +218,128 @@ public class ShiftDAO {
         }
         
         return shift;
+        
+    }
+    
+    /**
+     * Finds an employee's shift for a specified date.
+     * 
+     * @param badge employee badge
+     * @param date date within the requested pay period
+     * @return employee shift with its default daily schedules
+     */
+    public Shift find(Badge badge, LocalDate date) {
+        
+        if (badge == null || date == null) {
+            
+            throw new IllegalArgumentException(
+                    "Badge and date cannot be null"
+            );
+            
+        }
+        
+        Shift shift = find(badge);
+        
+        if (shift == null) {
+            return null;
+        }
+        
+        // Determine Sunday-Saturday pay period.
+        LocalDate begin = date.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)
+        );
+        
+        LocalDate end = begin.with(
+                TemporalAdjusters.next(DayOfWeek.SATURDAY)
+        );
+        
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        try {
+            
+            conn = daoFactory.getConnection();
+            
+            if (conn != null && conn.isValid(0)) {
+                
+                ps = conn.prepareStatement(QUERY_OVERRIDES);
+                
+                // Process each day in the pay period
+                for (LocalDate current = begin; !current.isAfter(end); current = current.plusDays(1)) {
+                    
+                    LocalDate nextDay = current.plusDays(1);
+                    
+                    ps.setInt(1, current.getDayOfWeek().getValue());
+                    ps.setString(2, badge.getId());
+                    
+                    ps.setTimestamp(3, Timestamp.valueOf(nextDay.atStartOfDay()));
+                    
+                    ps.setTimestamp(4, Timestamp.valueOf(current.atStartOfDay()));
+                    
+                    rs = ps.executeQuery();
+                    
+                    while (rs.next()) {
+                        
+                        Map<String, String> values = new HashMap<>();
+                        
+                        readScheduleValues(rs, values);
+                        
+                        DailySchedule schedule = new DailySchedule(values);
+                        
+                        shift.setDailySchedule(current.getDayOfWeek(), schedule);
+                        
+                    }
+                    
+                    rs.close();
+                    rs = null;
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e) {
+            
+            throw new DAOException(e.getMessage());
+            
+        } finally {
+            
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+            
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+            
+        }
+        
+        return shift;
+        
+    }
+    
+    private void readScheduleValues(
+            ResultSet rs,
+            Map<String, String> values) throws SQLException {
+        
+        values.put("shiftstart", rs.getString("shiftstart"));
+        values.put("shiftstop", rs.getString("shiftstop"));
+        
+        values.put("roundinterval", rs.getString("roundinterval"));
+        values.put("graceperiod", rs.getString("graceperiod"));
+        values.put("dockpenalty", rs.getString("dockpenalty"));
+        
+        values.put("lunchstart", rs.getString("lunchstart"));
+        values.put("lunchstop", rs.getString("lunchstop"));
+        values.put("lunchthreshold", rs.getString("lunchthreshold"));
         
     }
     

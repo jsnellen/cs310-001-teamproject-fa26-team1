@@ -1,19 +1,22 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Map; 
+import java.time.DayOfWeek;
+import java.util.Map;
+import java.util.HashMap;
+
 /**
  *<p></p>
+ * 
  * @author john c.
  */
 public class Shift {
     
-    private final int id, roundinterval, graceperiod, dockpenalty, lunchthreshold;
+    private final int id;
     private final String description;
-    private final LocalTime shiftstart, shiftstop, lunchstart, lunchstop;
+    private final DailySchedule defaultschedule;
     
-    private final int lunchduration, shiftduration;
+    private final Map<String, DailySchedule> dailyschedules;
 
     /**
      * 
@@ -24,43 +27,15 @@ public class Shift {
         id = Integer.parseInt(values.get("id"));
         description = values.get("description");
         
-        shiftstart = LocalTime.parse(values.get ("shiftstart"));
-        shiftstop = LocalTime.parse(values.get ("shiftstop"));
+        defaultschedule = new DailySchedule(values);
         
-        roundinterval = Integer.parseInt(values.get("roundinterval"));
-        graceperiod = Integer.parseInt(values.get("graceperiod"));
-        dockpenalty = Integer.parseInt(values.get("dockpenalty"));
+        dailyschedules = new HashMap<>();
         
-        lunchstart = LocalTime.parse(values.get("lunchstart"));
-        lunchstop = LocalTime.parse(values.get("lunchstop"));
-        
-        lunchthreshold = Integer.parseInt(values.get("lunchthreshold"));
-        
-        lunchduration = calculateDuration(lunchstart, lunchstop);
-        shiftduration = calculateDuration(shiftstart, shiftstop);
-        
-    }
-    
-    /**
-     * 
-     * @param start
-     * @param stop
-     * @return 
-     */
-    private int calculateDuration(LocalTime start, LocalTime stop) {
-        
-        long minutes = Duration.between(start, stop).toMinutes();
-        
-        /*
-        * A shift can cross over past midnight.
-        * This produces a negative duration,
-        * so twenty four hours should be added
-        */
-        if (minutes < 0) {
-            minutes += 24 * 60;
-        }
-        
-        return (int) minutes;
+        dailyschedules.put(DayOfWeek.MONDAY.toString(), defaultschedule);
+        dailyschedules.put(DayOfWeek.TUESDAY.toString(), defaultschedule);
+        dailyschedules.put(DayOfWeek.WEDNESDAY.toString(), defaultschedule);
+        dailyschedules.put(DayOfWeek.THURSDAY.toString(), defaultschedule);
+        dailyschedules.put(DayOfWeek.FRIDAY.toString(), defaultschedule);
         
     }
     
@@ -76,44 +51,58 @@ public class Shift {
         return description;       
     }
     
+    public DailySchedule getDefaultschedule() {
+        return defaultschedule;
+    }
+    
+    public DailySchedule getDailySchedule(DayOfWeek day) {        
+        return dailyschedules.getOrDefault(day.toString(), defaultschedule);       
+    }
+    
+    public void setDailySchedule(DayOfWeek day, DailySchedule schedule) {
+        
+        dailyschedules.put(day.toString(), schedule);
+        
+    }
+    
     public LocalTime getShiftStart() {       
-        return shiftstart;       
+        return defaultschedule.getShiftStart();       
     }
     
     public LocalTime getShiftStop() {      
-        return shiftstop;       
+        return defaultschedule.getShiftStop();       
     }
     
     public int getRoundInterval() {       
-        return roundinterval;       
+        return defaultschedule.getRoundInterval();       
     }
     
     public int getGracePeriod() {       
-        return graceperiod;       
+        return defaultschedule.getGracePeriod();       
     }
     
     public int getDockPenalty() {     
-        return dockpenalty;              
+        return defaultschedule.getDockPenalty();              
     }
     
     public LocalTime getLunchStart() {     
-        return lunchstart;     
+        return defaultschedule.getLunchStart();     
     }
     
     public LocalTime getLunchStop() {     
-        return lunchstop;      
+        return defaultschedule.getLunchStop();      
     }
     
     public int getLunchThreshold() {     
-        return lunchthreshold;      
+        return defaultschedule.getLunchThreshold();      
     }
     
     public int getLunchDuration() {      
-        return lunchduration;       
+        return defaultschedule.getLunchDuration();       
     }
     
     public int getShiftDuration() {     
-        return shiftduration;      
+        return defaultschedule.getShiftDuration();      
     }
     
     /**
@@ -125,17 +114,17 @@ public class Shift {
         
         return description
                 + ": "
-                + shiftstart
+                + getShiftStart()
                 + " - "
-                + shiftstop
+                + getShiftStop()
                 + " ("
-                + shiftduration
+                + getShiftDuration()
                 + " minutes); Lunch: "
-                + lunchstart
+                + getLunchStart()
                 + " - "
-                + lunchstop
+                + getLunchStop()
                 + " ("
-                + lunchduration
+                + getLunchDuration()
                 + " minutes)";
         
     }

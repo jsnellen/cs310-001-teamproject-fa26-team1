@@ -2,6 +2,7 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -93,98 +94,81 @@ public class Punch {
     }   
     
     public void adjust(Shift shift){
-        if (shift == null || originaltimestamp == null){
-            throw new IllegalArgumentException(
-                 "Shift and original timestamp canot be null"
-            );
+        
+        if (shift == null || originaltimestamp == null) {
+            
+            throw new IllegalArgumentException("Shift and original timestamp cannot be null");
+        
         }
-        //Begin with the original timestamp
+        
         adjustedtimestamp = originaltimestamp;
         adjustmenttype = PunchAdjustmentType.NONE;
         
-        //Determine whether the punch occured on a weekend
-        boolean isWeekend = 
-                originaltimestamp.getDayOfWeek() == java.time.DayOfWeek.SATURDAY ||
-                originaltimestamp.getDayOfWeek() == java.time.DayOfWeek.SUNDAY;
-        //Get the rounding interval from the shift
-        int interval = shift.getRoundInterval();
+        DailySchedule schedule = shift.getDailySchedule(originaltimestamp.getDayOfWeek());
         
-        if (interval <= 0){
-            throw new IllegalArgumentException(
-                "Rounding interval must be positive"
-            );
+        boolean isWeekend = originaltimestamp.getDayOfWeek() == java.time.DayOfWeek.SATURDAY || originaltimestamp.getDayOfWeek() == java.time.DayOfWeek.SUNDAY;
+        
+        int interval = schedule.getRoundInterval();
+        
+        if (interval <= 0) {
+            
+            throw new IllegalArgumentException("Rounding interval must be positive");
+            
         }
-        //Convert the orignal time into seconds since midnight
-        int seconds = originaltimestamp.toLocalTime().toSecondOfDay();
         
-        //Convert the rounding interval into seconds
+        int seconds = originaltimestamp.toLocalTime().toSecondOfDay();
         long intervalSeconds = interval * 60L;
         
-        //Roundto the nearest interval
-        long roundSeconds = 
-                ((seconds + intervalSeconds / 2) / intervalSeconds)
-                * intervalSeconds;
+        long roundSeconds = ((seconds + intervalSeconds / 2) / intervalSeconds) * intervalSeconds;
         
-        //Calculate the adjusted timestamp
-        adjustedtimestamp = originaltimestamp.toLocalDate()
-                .atStartOfDay()
-                .plusSeconds(roundSeconds);
+        adjustedtimestamp = originaltimestamp.toLocalDate().atStartOfDay().plusSeconds(roundSeconds);
         
-        //Record the reason for the adjustment
-        adjustmenttype = (seconds / 60) % interval == 0
-            ? PunchAdjustmentType.NONE
-            : PunchAdjustmentType.INTERVAL_ROUND;
+        adjustmenttype = (seconds % intervalSeconds == 0)
+                ? PunchAdjustmentType.NONE
+                : PunchAdjustmentType.INTERVAL_ROUND;
         
-        // Get the scheduled lunch times for this date
-        LocalDateTime lunchStart = originaltimestamp.toLocalDate()
-                .atTime(shift.getLunchStart());
-
-        LocalDateTime lunchStop = originaltimestamp.toLocalDate()
-                .atTime(shift.getLunchStop());
-        
-        // Check lunch adjustments on weekdays
         if (!isWeekend) {
-
-            long secondsFromLunchStart = java.time.Duration.between(
-                 lunchStart, originaltimestamp
-                     ).getSeconds();
-
-            long secondsFromLunchStop = java.time.Duration.between(
-                lunchStop, originaltimestamp
-                ).getSeconds();
-
-        long lunchWindow = shift.getRoundInterval() * 60L;
-
-        if (punchtype == EventType.CLOCK_OUT
-                && Math.abs(secondsFromLunchStart) <= lunchWindow) {
-
-            adjustedtimestamp = lunchStart;
-            adjustmenttype = PunchAdjustmentType.LUNCH_START;
-
-        } else if (punchtype == EventType.CLOCK_IN
-                && Math.abs(secondsFromLunchStop) <= lunchWindow) {
-
-            adjustedtimestamp = lunchStop;
-            adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
-        }
-    }
+            
+            LocalDateTime lunchStart = originaltimestamp.toLocalDate().atTime(schedule.getLunchStart());
+            
+            LocalDateTime lunchStop = originaltimestamp.toLocalDate().atTime(schedule.getLunchStop());
+            
+            long lunchWindow = schedule.getRoundInterval() * 60L;
+            
+            long secondsFromLunchStart = Duration.between(lunchStart, originaltimestamp).getSeconds();
+            
+            long secondsFromLunchStop = Duration.between(lunchStop, originaltimestamp).getSeconds();
+            
+            if (punchtype == EventType.CLOCK_OUT && Math.abs(secondsFromLunchStart) <= lunchWindow) {
+                
+                adjustedtimestamp = lunchStart;
+                adjustmenttype = PunchAdjustmentType.LUNCH_START;
+                
+            } else if (punchtype == EventType.CLOCK_IN && Math.abs(secondsFromLunchStop) <= lunchWindow) {
+                
+                adjustedtimestamp = lunchStop;
+                adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+            
+            }
+                
+        }   
         
         // Apply shift-start rules to weekday clock-ins
         if (!isWeekend && punchtype == EventType.CLOCK_IN
             && adjustmenttype != PunchAdjustmentType.LUNCH_STOP) {
 
             LocalDateTime shiftStart = originaltimestamp.toLocalDate()
-                    .atTime(shift.getShiftStart());
+                    .atTime(schedule.getShiftStart());
 
         long secondsFromStart = java.time.Duration.between(
             shiftStart, originaltimestamp
                 ).getSeconds();
 
-            int gracePeriod = shift.getGracePeriod();
-            int dockPenalty = shift.getDockPenalty();
+            int gracePeriod = schedule.getGracePeriod();
+            int dockPenalty = schedule.getDockPenalty();
 
         if (secondsFromStart <= gracePeriod * 60L
-            && secondsFromStart >= -shift.getRoundInterval() * 60L) {
+            && secondsFromStart >= -schedule.getRoundInterval() * 60L) {
 
                 adjustedtimestamp = shiftStart;
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
@@ -201,15 +185,15 @@ public class Punch {
             && adjustmenttype != PunchAdjustmentType.LUNCH_START) {
 
             LocalDateTime shiftStop = originaltimestamp.toLocalDate()
-                    .atTime(shift.getShiftStop());
+                    .atTime(schedule.getShiftStop());
 
             long secondsFromStop = java.time.Duration.between(
                     shiftStop, originaltimestamp
             ).getSeconds();
 
-            long graceSeconds = shift.getGracePeriod() * 60L;
-            long dockSeconds = shift.getDockPenalty() * 60L;
-            long intervalSecondsForStop = shift.getRoundInterval() * 60L;
+            long graceSeconds = schedule.getGracePeriod() * 60L;
+            long dockSeconds = schedule.getDockPenalty() * 60L;
+            long intervalSecondsForStop = schedule.getRoundInterval() * 60L;
 
             if (secondsFromStop >= -graceSeconds
                 && secondsFromStop <= intervalSecondsForStop / 2) {
@@ -221,7 +205,7 @@ public class Punch {
                     && secondsFromStop >= -dockSeconds) {
 
                 adjustedtimestamp = shiftStop.minusMinutes(
-                        shift.getDockPenalty()
+                        schedule.getDockPenalty()
                 );
                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
             }

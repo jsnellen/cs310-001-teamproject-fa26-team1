@@ -12,6 +12,7 @@ import com.github.cliftonlabs.json_simple.*;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
+import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -23,123 +24,100 @@ import java.math.RoundingMode;
  * 
  */
     public final class DAOUtility {
-           public static int calculateTotalMinutes(
-            ArrayList<Punch> dailypunchlist, Shift shift) {
-
-        int totalMinutes = 0;
         
+        public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
+            
+            int totalMinutes = 0;
             int dailyMinutes = 0;
+            
+            if (dailypunchlist.isEmpty()) {
+                return 0;
+            }
+            
             LocalDate currentDay = null;
-        
-            System.out.println("DEBUG Shift Duration: " + shift.getShiftDuration());
-            System.out.println("DEBUG Lunch Threshold: " + shift.getLunchThreshold());
-            System.out.println("DEBUG Lunch Duration: " + shift.getLunchDuration());
-            System.out.println("DEBUG Shift: " + shift.getDescription());
-            System.out.println("DEBUG Lunch Start: " + shift.getLunchStart());
-            System.out.println("DEBUG Lunch Stop: " + shift.getLunchStop());
             
             LocalDateTime clockInTime = null;
             
+            DailySchedule schedule = null;
+            
             boolean lunchTaken = false;
-            boolean waitingForClockIn = false;
             boolean workedDuringLunchWindow = false;
-
-        for (Punch punch : dailypunchlist) {
             
-            LocalDate punchDay = punch.getAdjustedtimestamp().toLocalDate();
-            
-            if (currentDay == null) {
-                 currentDay = punchDay;
-                 
-            }
-            
-            if (!punchDay.equals(currentDay)) {
-
-                System.out.println("DEBUG Day: " + currentDay
-                        + " | Minutes: " + dailyMinutes
-                        + " | Lunch Taken: " + lunchTaken);
+            for (Punch punch : dailypunchlist) {
                 
-                if (!lunchTaken && workedDuringLunchWindow && dailyMinutes > shift.getLunchThreshold()) {
-                    totalMinutes -= shift.getLunchDuration();
-                    System.out.println("DEBUG Lunch deducted for: " + currentDay);
-    
-                }
-
-                currentDay = punchDay;
-                dailyMinutes = 0;
-                lunchTaken = false;
-                waitingForClockIn = false;
-                workedDuringLunchWindow = false;
+                LocalDateTime adjustedTime = punch.getAdjustedtimestamp();
                 
+                LocalDate punchDay = adjustedTime.toLocalDate();
+                
+                if (currentDay == null) {
+                    currentDay = punchDay;
                 }
-            
-            System.out.println("DEBUG Punch: " + punch.getPunchtype()
-                     + " | " + punch.getAdjustedtimestamp());
-
-            if (punch.getPunchtype() == EventType.CLOCK_IN) {
-
-            if (waitingForClockIn) {
-                lunchTaken = true;
-                waitingForClockIn = false;
-            }
-
-            clockInTime = punch.getAdjustedtimestamp();
-
-        } else if (punch.getPunchtype() == EventType.CLOCK_OUT
-                && clockInTime != null) {
-
-                LocalDateTime clockOutTime = punch.getAdjustedtimestamp();
-
-                if (clockOutTime != null) {
-                    long minutesWorked = Duration.between(
-                            clockInTime, clockOutTime
-                    ).toMinutes();
-
+                
+                if (!punchDay.equals(currentDay)) {
+                    
+                    if (!lunchTaken && workedDuringLunchWindow && dailyMinutes > schedule.getLunchThreshold()) {
+                        
+                        totalMinutes -= schedule.getLunchDuration();
+                        
+                    }
+                    
+                    currentDay = punchDay;
+                    dailyMinutes = 0;
+                    lunchTaken = false;
+                    workedDuringLunchWindow = false;
+                    clockInTime = null;
+                    
+                }
+                
+                schedule = shift.getDailySchedule(punchDay.getDayOfWeek());
+                
+                if (punch.getPunchtype() == EventType.CLOCK_IN) {
+                    
+                    clockInTime = adjustedTime;
+                    
+                } else if (punch.getPunchtype() == EventType.CLOCK_OUT && clockInTime != null) {
+                    
+                    LocalDateTime clockOutTime = adjustedTime;
+                    
+                    long minutesWorked = Duration.between(clockInTime, clockOutTime).toMinutes();
+                    
                     if (minutesWorked > 0) {
+                        
                         totalMinutes += (int) minutesWorked;
                         dailyMinutes += (int) minutesWorked;
                         
-                        LocalDateTime lunchStart =
-                                currentDay.atTime(shift.getLunchStart());
+                        LocalDateTime lunchStart = currentDay.atTime(schedule.getLunchStart());
                         
-                        LocalDateTime lunchStop =
-                                currentDay.atTime(shift.getLunchStop());
+                        LocalDateTime lunchStop = currentDay.atTime(schedule.getLunchStop());
                         
-                        if (clockInTime.isBefore(lunchStop)
-                                && clockOutTime.isAfter(lunchStart)) {
+                        if (clockInTime.isBefore(lunchStop) && clockOutTime.isAfter(lunchStart)) {
                             
                             workedDuringLunchWindow = true;
                             
                         }
+                        
                     }
+                    
+                    clockInTime = null;
+                    
+                } else if (punch.getPunchtype() == EventType.TIME_OUT) {
+                    
+                    clockInTime = null;
+                    
                 }
-
-                clockInTime = null;
-                waitingForClockIn = true;
+                
             }
-
-            else if (punch.getPunchtype() == EventType.TIME_OUT) {
-                clockInTime = null;
+            
+            if (!lunchTaken && workedDuringLunchWindow && dailyMinutes > schedule.getLunchThreshold()) {
+                
+                totalMinutes -= schedule.getLunchDuration();
+                
             }
+            
+            return totalMinutes;
             
         }
-            
-            System.out.println("DEBUG Final Day: " + currentDay
-                    + " | Minutes: " + dailyMinutes
-                    + " | Lunch Taken: " + lunchTaken);
-            
-            // Deduct lunch for the final workday if necessary
-            if (!lunchTaken && workedDuringLunchWindow && dailyMinutes > shift.getLunchThreshold()) {
-                 totalMinutes -= shift.getLunchDuration();
-            }
-            
-                System.out.println("DEBUG Final Day After Lunch: " + totalMinutes);
-                 
-                System.out.println("DEBUG Total Minutes: " + totalMinutes);
-                        
-                return totalMinutes;
-    }
-    
+           
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
             DateTimeFormatter.ofPattern(
                     "EEE MM/dd/yyyy HH:mm:ss", Locale.US);
@@ -160,14 +138,33 @@ import java.math.RoundingMode;
         for (ArrayList<Punch> dailyPunches : punchesByDay.values()) {
             totalMinutesWorked += calculateTotalMinutes(dailyPunches, s);
         }
+        
+        // Calculate scheduled minutes for the two-week pay period
+        int scheduledMinutes = 0;
+        
+        for (int week = 0; week < 2; week++) {
+            
+            for (DayOfWeek day : DayOfWeek.values()) {              
+            
+                if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
 
-        int dailyScheduledMinutes = s.getShiftDuration()
-                - s.getLunchDuration();
+                    DailySchedule schedule = s.getDailySchedule(day);
 
-        int weeklyScheduledMinutes = dailyScheduledMinutes * 5;
+                    if (!schedule.getShiftStart().equals(schedule.getShiftStop())) {
 
-        double percentage = ((double) (weeklyScheduledMinutes - totalMinutesWorked)
-                / weeklyScheduledMinutes) * 100.0;
+                        scheduledMinutes += schedule.getShiftDuration()
+                                - schedule.getLunchDuration();
+
+                    }
+                
+                }
+                
+            }
+            
+        }
+
+        double percentage = ((double) (scheduledMinutes - totalMinutesWorked)
+                / scheduledMinutes) * 100.0;
 
         BigDecimal absenteeism = BigDecimal.valueOf(percentage)
                 .setScale(2, RoundingMode.HALF_UP);
