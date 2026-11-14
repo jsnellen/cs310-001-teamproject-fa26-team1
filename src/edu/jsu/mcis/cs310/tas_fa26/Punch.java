@@ -119,13 +119,18 @@ public class Punch {
         int seconds = originaltimestamp.toLocalTime().toSecondOfDay();
         long intervalSeconds = interval * 60L;
         
-        long roundSeconds = ((seconds + intervalSeconds / 2) / intervalSeconds) * intervalSeconds;
-        
-        adjustedtimestamp = originaltimestamp.toLocalDate().atStartOfDay().plusSeconds(roundSeconds);
-        
-        adjustmenttype = (seconds % intervalSeconds == 0)
-                ? PunchAdjustmentType.NONE
-                : PunchAdjustmentType.INTERVAL_ROUND;
+        if (originaltimestamp.getMinute() % interval == 0) {
+            
+            adjustedtimestamp = originaltimestamp.withSecond(0).withNano(0);
+            adjustmenttype = PunchAdjustmentType.NONE;
+            
+        } else {
+            
+            long roundSeconds = ((seconds + intervalSeconds / 2) / intervalSeconds) * intervalSeconds;
+            adjustedtimestamp = originaltimestamp.toLocalDate().atStartOfDay().plusSeconds(roundSeconds);
+            adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+            
+        }
         
         if (!isWeekend) {
             

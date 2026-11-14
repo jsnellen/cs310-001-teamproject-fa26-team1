@@ -140,27 +140,23 @@ import java.math.RoundingMode;
         }
         
         // Calculate scheduled minutes for the two-week pay period
-        int scheduledMinutes = 0;
-        
-        for (int week = 0; week < 2; week++) {
+        int scheduledMinutes = 0;       
             
-            for (DayOfWeek day : DayOfWeek.values()) {              
+        for (DayOfWeek day : DayOfWeek.values()) {              
             
-                if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
+            if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
 
-                    DailySchedule schedule = s.getDailySchedule(day);
+                DailySchedule schedule = s.getDailySchedule(day);
 
-                    if (!schedule.getShiftStart().equals(schedule.getShiftStop())) {
+                if (!schedule.getShiftStart().equals(schedule.getShiftStop())) {
 
-                        scheduledMinutes += schedule.getShiftDuration()
-                                - schedule.getLunchDuration();
+                    scheduledMinutes += schedule.getShiftDuration()
+                            - schedule.getLunchDuration();
 
-                    }
-                
                 }
                 
             }
-            
+                
         }
 
         double percentage = ((double) (scheduledMinutes - totalMinutesWorked)
@@ -185,25 +181,13 @@ import java.math.RoundingMode;
             
             JsonObject jsonPunch = new JsonObject();
             
-            jsonPunch.put("id",
-                    String.valueOf(punch.getId()));
-            
-            jsonPunch.put("badgeid",
-                    punch.getBadge().getId());
-            
-            jsonPunch.put("terminalid",
-                    String.valueOf(punch.getTerminalid()));
-            
-            jsonPunch.put("punchtype",
-                    punch.getPunchtype().toString());
-            
-            jsonPunch.put("adjustmenttype",
-                    String.valueOf(punch.getAdjustmenttype()));
-            
             jsonPunch.put("originaltimestamp",
                     punch.getOriginaltimestamp()
                             .format(TIMESTAMP_FORMAT)
                             .toUpperCase(Locale.US));
+            
+            jsonPunch.put("badgeid",
+                    punch.getBadge().getId());
             
             String adjustedTimestamp;
             
@@ -223,6 +207,18 @@ import java.math.RoundingMode;
             jsonPunch.put("adjustedtimestamp",
                     adjustedTimestamp);
             
+            jsonPunch.put("adjustmenttype",
+                    String.valueOf(punch.getAdjustmenttype()));
+            
+            jsonPunch.put("terminalid",
+                    String.valueOf(punch.getTerminalid()));
+            
+            jsonPunch.put("id",
+                    String.valueOf(punch.getId()));
+            
+            jsonPunch.put("punchtype",
+                    punch.getPunchtype().toString());
+                        
             jsonArray.add(jsonPunch);
             
         }

@@ -36,16 +36,16 @@ public class ShiftDAO {
             "SELECT shiftid FROM employee WHERE badgeid = ?";
     
     private static final String QUERY_OVERRIDES =
-            "SELECT ds.shiftstart, ds.shiftstop, "
+            "SELECT so.day, so.start, so.end, so.badgeid, "
+            + "ds.shiftstart, ds.shiftstop, "
             + "ds.roundinterval, ds.graceperiod, "
             + "ds.dockpenalty, ds.lunchstart, "
             + "ds.lunchstop, ds.lunchthreshold "
             + "FROM scheduleoverride so "
             + "JOIN dailyschedule ds "
             + "ON so.dailyscheduleid = ds.id "
-            + "WHERE so.day = ? "
-            + "AND (so.badgeid IS NULL OR so.badgeid = ?) "
-            + "AND so.start < ? "
+            + "WHERE (so.badgeid IS NULL OR so.badgeid = ?) "
+            + "AND so.start <= ? "
             + "AND (so.end IS NULL OR so.end >= ?) "
             + "ORDER BY "
             + "(so.end IS NULL) ASC, "
@@ -231,11 +231,7 @@ public class ShiftDAO {
     public Shift find(Badge badge, LocalDate date) {
         
         if (badge == null || date == null) {
-            
-            throw new IllegalArgumentException(
-                    "Badge and date cannot be null"
-            );
-            
+            throw new IllegalArgumentException("Badge and date cannot be null");
         }
         
         Shift shift = find(badge);
@@ -244,55 +240,39 @@ public class ShiftDAO {
             return null;
         }
         
-        // Determine Sunday-Saturday pay period.
-        LocalDate begin = date.with(
-                TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)
-        );
+        // Determine Sunday-Saturday pay period bounds
+        LocalDate begin = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        LocalDate end = begin.with(TemporalAdjusters.next(DayOfWeek.SATURDAY));
         
-        LocalDate end = begin.with(
-                TemporalAdjusters.next(DayOfWeek.SATURDAY)
-        );
-        
-        Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
         
         try {
             
-            conn = daoFactory.getConnection();
+            Connection conn = daoFactory.getConnection();
             
             if (conn != null && conn.isValid(0)) {
                 
                 ps = conn.prepareStatement(QUERY_OVERRIDES);
                 
-                // Process each day in the pay period
-                for (LocalDate current = begin; !current.isAfter(end); current = current.plusDays(1)) {
+                ps.setString(1, badge.getId());
+                ps.setTimestamp(2, Timestamp.valueOf(end.atTime(23, 59, 59)));
+                ps.setTimestamp(3, Timestamp.valueOf(begin.atStartOfDay()));
+                
+                rs = ps.executeQuery();
+                
+                while (rs.next()) {
                     
-                    LocalDate nextDay = current.plusDays(1);
+                    int dayValue = rs.getInt("day");
+                    DayOfWeek dayOfWeek = DayOfWeek.of(dayValue);
                     
-                    ps.setInt(1, current.getDayOfWeek().getValue());
-                    ps.setString(2, badge.getId());
+                    Map<String, String> values = new HashMap<>();
+                    readScheduleValues(rs, values);
                     
-                    ps.setTimestamp(3, Timestamp.valueOf(nextDay.atStartOfDay()));
+                    DailySchedule schedule = new DailySchedule(values);
                     
-                    ps.setTimestamp(4, Timestamp.valueOf(current.atStartOfDay()));
-                    
-                    rs = ps.executeQuery();
-                    
-                    while (rs.next()) {
-                        
-                        Map<String, String> values = new HashMap<>();
-                        
-                        readScheduleValues(rs, values);
-                        
-                        DailySchedule schedule = new DailySchedule(values);
-                        
-                        shift.setDailySchedule(current.getDayOfWeek(), schedule);
-                        
-                    }
-                    
-                    rs.close();
-                    rs = null;
+                    // Overwrite the default schedule for this day of the week
+                    shift.setDailySchedule(dayOfWeek, schedule);
                     
                 }
                 
@@ -305,19 +285,31 @@ public class ShiftDAO {
         } finally {
             
             if (rs != null) {
+                
                 try {
+                    
                     rs.close();
+                    
                 } catch (SQLException e) {
+                    
                     throw new DAOException(e.getMessage());
+                    
                 }
+                
             }
             
             if (ps != null) {
+                
                 try {
+                    
                     ps.close();
+                    
                 } catch (SQLException e) {
+                    
                     throw new DAOException(e.getMessage());
+                    
                 }
+                
             }
             
         }
@@ -325,6 +317,7 @@ public class ShiftDAO {
         return shift;
         
     }
+    
     
     private void readScheduleValues(
             ResultSet rs,
