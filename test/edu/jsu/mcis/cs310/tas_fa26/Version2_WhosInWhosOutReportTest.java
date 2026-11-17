@@ -78,4 +78,36 @@ public class Version2_WhosInWhosOutReportTest {
 
     }
     
+    @Test
+        public void testClockedOutEmployeeHasNoArrivalTime() throws Exception {
+
+            LocalDateTime ts = LocalDateTime.of(2018, 9, 5, 7, 0);
+
+            String jsonString = reportDAO.getWhosInWhosOut(ts, 1);
+            JsonArray employees = (JsonArray) Jsoner.deserialize(jsonString);
+
+            assertNotNull(employees);
+            assertFalse(employees.isEmpty());
+
+            boolean foundOutEmployee = false;
+
+            for (Object item : employees) {
+                JsonObject employee = (JsonObject) item;
+
+                if ("Out".equals(employee.get("status"))) {
+                    foundOutEmployee = true;
+
+                    assertFalse(
+                        "Clocked-out employees should not have an arrival time",
+                        employee.containsKey("arrived")
+                    );
+                }
+            }
+
+            assertTrue(
+                "Expected at least one clocked-out employee",
+                foundOutEmployee
+           );
+    }
+
 }
