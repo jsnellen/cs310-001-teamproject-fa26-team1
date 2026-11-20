@@ -74,4 +74,59 @@ public class Version2_BadgeSummaryTest {
 
     }
     
+    @Test
+    public void testBadgeSummaryAssembly() throws Exception {
+
+        String jsonActualString = reportDAO.getBadgeSummary(1);
+
+        JsonArray jsonActual =
+                (JsonArray) Jsoner.deserialize(jsonActualString);
+
+        assertNotNull(jsonActual);
+        assertFalse(jsonActual.isEmpty());
+
+        for (Object item : jsonActual) {
+            JsonObject employee = (JsonObject) item;
+
+            assertEquals("Assembly",
+                    employee.get("department"));
+        }
+    }
+
+    @Test
+    public void testBadgeSummaryInvalidDepartment() throws Exception {
+
+        String jsonActualString = reportDAO.getBadgeSummary(999);
+
+        JsonArray jsonActual =
+                (JsonArray) Jsoner.deserialize(jsonActualString);
+
+        assertNotNull(jsonActual);
+        assertTrue(jsonActual.isEmpty());
+    }
+
+    @Test
+    public void testBadgeSummaryCleaning() throws Exception {
+
+        String jsonActualString = reportDAO.getBadgeSummary(2);
+
+        JsonArray jsonActual =
+                (JsonArray) Jsoner.deserialize(jsonActualString);
+
+        assertNotNull(jsonActual);
+        assertFalse(jsonActual.isEmpty());
+
+        for (Object item : jsonActual) {
+
+            JsonObject employee = (JsonObject) item;
+
+            assertEquals("Cleaning",
+                    employee.get("department"));
+
+            assertNotNull(employee.get("badgeid"));
+            assertNotNull(employee.get("name"));
+            assertNotNull(employee.get("type"));
+        }
+    }
+
 }
