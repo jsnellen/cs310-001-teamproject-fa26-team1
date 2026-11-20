@@ -41,6 +41,35 @@ public class Shift {
     
     /**
      * 
+     * @return
+     */
+    public int calculateScheduledHours() {
+        
+        int scheduledMinutes = 0;
+        
+        for (DayOfWeek day : DayOfWeek.values()) {
+            
+            if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
+                
+                DailySchedule schedule = getDailySchedule(day);
+                
+                if (!schedule.getShiftStart().equals(schedule.getShiftStop())) {
+                    
+                    scheduledMinutes += schedule.getShiftDuration()
+                            - schedule.getLunchDuration();
+                    
+                }
+                
+            }
+            
+        }
+        
+        return scheduledMinutes;
+        
+    }
+    
+    /**
+     * 
      * @return 
      */
     public int getId() {
@@ -111,21 +140,25 @@ public class Shift {
      */
     @Override
     public String toString() {
+       
+        StringBuilder sb = new StringBuilder();
         
-        return description
-                + ": "
-                + getShiftStart()
-                + " - "
-                + getShiftStop()
-                + " ("
-                + getShiftDuration()
-                + " minutes); Lunch: "
-                + getLunchStart()
-                + " - "
-                + getLunchStop()
-                + " ("
-                + getLunchDuration()
-                + " minutes)";
+        sb.append(description)
+                .append(": ")
+                .append(getShiftStart())
+                .append(" - ")
+                .append(getShiftStop())
+                .append(" (")
+                .append(getShiftDuration())
+                .append(" minutes); Lunch: ")
+                .append(getLunchStart())
+                .append(" - ")
+                .append(getLunchStop())
+                .append(" (")
+                .append(getLunchDuration())
+                .append(" minutes)");
+                
+        return sb.toString();
         
     }
       

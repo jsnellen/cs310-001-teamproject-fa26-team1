@@ -36,7 +36,7 @@ public class ShiftDAO {
             "SELECT shiftid FROM employee WHERE badgeid = ?";
     
     private static final String QUERY_OVERRIDES =
-            "SELECT so.day, so.start, so.end, so.badgeid, "
+            "SELECT so.id, so.day, so.start, so.end, so.badgeid, "
             + "ds.shiftstart, ds.shiftstop, "
             + "ds.roundinterval, ds.graceperiod, "
             + "ds.dockpenalty, ds.lunchstart, "
@@ -48,8 +48,8 @@ public class ShiftDAO {
             + "AND so.start <= ? "
             + "AND (so.end IS NULL OR so.end >= ?) "
             + "ORDER BY "
-            + "(so.end IS NULL) ASC, "
-            + "(so.badgeid IS NULL) ASC, "
+            + "(so.end IS NULL) DESC, "
+            + "(so.badgeid IS NULL) DESC, "
             + "so.start ASC, so.id ASC";
 
     private final DAOFactory daoFactory;
@@ -265,6 +265,28 @@ public class ShiftDAO {
                     
                     int dayValue = rs.getInt("day");
                     DayOfWeek dayOfWeek = DayOfWeek.of(dayValue);
+                    
+                    LocalDate applicableDate = begin.with(TemporalAdjusters.nextOrSame(dayOfWeek));
+                    
+                    LocalDate overrideStart = rs.getTimestamp("start")
+                            .toLocalDateTime().toLocalDate();
+                    
+                    LocalDate overrideEnd = null;
+                    
+                    if (rs.getTimestamp("end") != null) {
+                        
+                        overrideEnd = rs.getTimestamp("end")
+                                .toLocalDateTime().toLocalDate();
+                        
+                    }
+                    
+                    if (applicableDate.isBefore(overrideStart)) {
+                        continue;
+                    }
+                    
+                    if (overrideEnd != null && applicableDate.isAfter(overrideEnd)) {
+                        continue;
+                    }
                     
                     Map<String, String> values = new HashMap<>();
                     readScheduleValues(rs, values);

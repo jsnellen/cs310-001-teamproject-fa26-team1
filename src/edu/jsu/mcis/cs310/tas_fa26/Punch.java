@@ -198,10 +198,9 @@ public class Punch {
 
             long graceSeconds = schedule.getGracePeriod() * 60L;
             long dockSeconds = schedule.getDockPenalty() * 60L;
-            long intervalSecondsForStop = schedule.getRoundInterval() * 60L;
 
             if (secondsFromStop >= -graceSeconds
-                && secondsFromStop <= intervalSecondsForStop / 2) {
+                && secondsFromStop <= dockSeconds) {
 
                 adjustedtimestamp = shiftStop;
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
