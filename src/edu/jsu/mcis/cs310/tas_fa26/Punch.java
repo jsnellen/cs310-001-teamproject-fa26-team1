@@ -1,5 +1,10 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.Duration;
@@ -11,7 +16,7 @@ import java.util.Locale;
  *
  * @author 
  */
-public class Punch {
+public class Punch implements Jsonable {
     private int terminalid;
     private Badge badge;
     private EventType punchtype;
@@ -228,5 +233,38 @@ public class Punch {
         return "#" + badge.getId() + " " + punchtype
                 + ": " + formattedTime
                 + " (" + adjustmenttype + ")";
+    }
+    
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+        "EEE MM/dd/yyyy HH:mm:ss", Locale.US
+);
+        json.put("id", this.id);
+    json.put("terminalid", this.terminalid);
+    json.put("badge", this.badge);
+    json.put("eventtype", this.punchtype == null
+            ? null
+            : this.punchtype.getValue());
+    json.put("originaltimestamp", this.originaltimestamp == null
+            ? null
+            : this.originaltimestamp.format(formatter));
+    json.put("adjustedtimestamp", this.adjustedtimestamp == null
+            ? null
+            : this.adjustedtimestamp.format(formatter));
+    json.put("adjustmenttype", this.adjustmenttype == null
+            ? null
+            : this.adjustmenttype.getValue());        
+        return json;
     }
 }

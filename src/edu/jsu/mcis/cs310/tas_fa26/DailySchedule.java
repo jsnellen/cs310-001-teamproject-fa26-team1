@@ -1,5 +1,11 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.time.format.DateTimeFormatter;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Map;
@@ -14,7 +20,7 @@ import java.util.Map;
  * 
  * @author john c.
  */
-public class DailySchedule {
+public class DailySchedule implements Jsonable {
     
     private final int roundinterval, graceperiod, dockpenalty, lunchthreshold;
     private final LocalTime shiftstart, shiftstop, lunchstart, lunchstop;
@@ -104,6 +110,32 @@ public class DailySchedule {
     
     public int getShiftDuration() {        
         return shiftduration;        
+    }
+    
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+    
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        json.put("shiftstart", this.shiftstart.format(formatter));
+        json.put("shiftstop", this.shiftstop.format(formatter));
+        json.put("roundinterval", this.roundinterval);
+        json.put("graceperiod", this.graceperiod);
+        json.put("dockpenalty", this.dockpenalty);
+        json.put("lunchstart", this.lunchstart.format(formatter));
+        json.put("lunchstop", this.lunchstop.format(formatter));
+        json.put("lunchthreshold", this.lunchthreshold);
+        
+        return json;
     }
     
 }
